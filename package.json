@@ -1,0 +1,29 @@
+{
+  "name": "tf-router",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": "24.15.0"
+  },
+  "scripts": {
+    "preinstall": "npx only-allow pnpm",
+    "install:all": "pnpm install",
+    "dev": "pnpm --parallel -r dev",
+    "dev:server": "pnpm --filter server_api dev",
+    "dev:admin-api": "pnpm --filter api_server_admin dev",
+    "dev:mq": "pnpm --filter serve_api_mq dev",
+    "dev:admin": "pnpm --filter api_admin dev",
+    "dev:web": "pnpm --filter api_web dev",
+    "build": "pnpm -r build",
+    "build:server": "pnpm --filter server_api build",
+    "build:admin-api": "pnpm --filter api_server_admin build",
+    "build:mq": "pnpm --filter serve_api_mq build",
+    "build:admin": "pnpm --filter api_admin build",
+    "build:web": "pnpm --filter api_web build",
+    "prod:server": "pnpm --filter server_api prod",
+    "prod:admin-api": "pnpm --filter api_server_admin prod",
+    "prod:mq": "pnpm --filter serve_api_mq prod"
+  }
+}

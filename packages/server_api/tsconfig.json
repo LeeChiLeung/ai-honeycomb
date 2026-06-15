@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "preserve",
+    "esModuleInterop": true, // 启用对 ES 模块与 CommonJS 模块之间互操作性的支持
+    "forceConsistentCasingInFileNames": true, // 强制在文件名的大小写方面保持一致
+    "noImplicitAny": true, //不允许any类型
+    "strict": true, // 严格检查
+    "skipLibCheck": true, // 跳过类型声明文件的类型检查
+    "sourceMap": false, // 生成相应的 .map 文件
+    "outDir": "build",
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "*": [
+        "./*"
+      ],
+    },
+    "incremental": true, //启用增量编译
+    "typeRoots": [
+      "./node_modules/@types",
+      "./types"
+    ],
+    "resolveJsonModule": true
+  },
+  "exclude": [
+    "node_modules",
+    "backup"
+  ]
+}
