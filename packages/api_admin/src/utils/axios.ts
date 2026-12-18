@@ -36,33 +36,25 @@ instance.interceptors.response.use(
     const status = res.status;
     if (status == 401) {
       MessagePlugin.error("验证信息错误，请重新登陆");
-      userData().token = null;
-      localStorage.clear();
-      sessionStorage.clear();
-      return router.push("/home");
+      userData().clearToken();
+      router.replace("/login");
     }
     if (status == 409) {
       MessagePlugin.error("账号在其他地方登录");
-      userData().token = null;
-      localStorage.clear();
-      sessionStorage.clear();
-      router.push("/");
+      userData().clearToken();
+      router.replace("/login");
     }
     //账号被封禁
     if (status == 444) {
       MessagePlugin.error(error.response.data.msg);
-      userData().token = null;
-      localStorage.clear();
-      sessionStorage.clear();
-      router.push("/");
+      userData().clearToken();
+      router.replace("/login");
     }
     //账号被顶号
     if (status == 445) {
       MessagePlugin.error(error.response.data.msg);
-      userData().token = null;
-      localStorage.clear();
-      sessionStorage.clear();
-      router.push("/");
+      userData().clearToken();
+      router.replace("/login");
     }
     //频繁请求
     if (status == 429) {

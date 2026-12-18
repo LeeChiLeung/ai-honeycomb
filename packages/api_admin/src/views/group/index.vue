@@ -69,7 +69,7 @@ import { onMounted, reactive, ref } from "vue";
 import request from "@/utils/axios";
 import type { TableProps } from "tdesign-vue-next";
 import { DialogPlugin, MessagePlugin } from "tdesign-vue-next";
-import GroupFormDialog from "./components/groupFormDialog.vue";
+import GroupFormDialog from "./components/GroupFormDialog.vue";
 import type { ApiResponse, GroupFormMode, GroupFormPayload, GroupListData, GroupListParams, TGroup } from "./types";
 
 type GroupFilters = {

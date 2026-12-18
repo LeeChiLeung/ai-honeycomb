@@ -86,7 +86,7 @@ import { onMounted, reactive, ref } from "vue";
 import request from "@/utils/axios";
 import type { TableProps } from "tdesign-vue-next";
 import { DialogPlugin, MessagePlugin } from "tdesign-vue-next";
-import UserFormDialog from "./components/userFormDialog.vue";
+import UserFormDialog from "./components/UserFormDialog.vue";
 import UserPointsDialog from "./components/userPointsDialog.vue";
 import UserDiscountDialog from "./components/userDiscountDialog.vue";
 import UserRechargeDialog from "./components/userRechargeDialog.vue";

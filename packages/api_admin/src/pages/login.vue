@@ -90,14 +90,7 @@ async function onSubmit({ validateResult }: SubmitContext) {
       originalCaptcha: captchaKey.value,
     });
 
-    userStore.token = data.token;
-    if (rememberMe.value) {
-      localStorage.setItem("token", data.token);
-      sessionStorage.removeItem("token");
-    } else {
-      sessionStorage.setItem("token", data.token);
-      localStorage.removeItem("token");
-    }
+    userStore.setToken(data.token, rememberMe.value);
     MessagePlugin.success("登录成功");
     await router.replace("/home");
   } catch (err: any) {

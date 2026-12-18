@@ -2,24 +2,29 @@ import OSS from "ali-oss";
 import type { OSSProvider } from "../types";
 
 export class AliyunProvider implements OSSProvider {
-  private client: any;
-  private bucket: string;
-  private baseUrl: string;
+  private ossClient: any;
 
-  constructor() {
+  // OSS 只在文件操作时初始化，使未配置云存储的实例也能启动。
+  private get client() {
+    if (this.ossClient) return this.ossClient;
+
     const region = process.env.OSS_REGION;
     const accessKeyId = process.env.OSS_ACCESSKEYID;
     const accessKeySecret = process.env.OSS_ACCESSKEYSECRET;
     const bucket = process.env.OSS_BUCKET;
-    const baseUrl = process.env.OSS_BASE_URL;
 
-    if (!region || !accessKeyId || !accessKeySecret || !bucket || !baseUrl) {
-      throw new Error("阿里云 OSS 配置缺失，请检查环境变量: OSS_REGION, OSS_ACCESS_KEY_ID, OSS_ACCESS_KEY_SECRET, OSS_BUCKET, OSS_BASE_URL");
+    if (!region || !accessKeyId || !accessKeySecret || !bucket) {
+      throw new Error("阿里云 OSS 配置缺失，请检查 OSS_REGION、OSS_ACCESSKEYID、OSS_ACCESSKEYSECRET、OSS_BUCKET");
     }
 
-    this.bucket = bucket;
-    this.baseUrl = baseUrl.replace(/\/$/, "");
-    this.client = new OSS({ region, accessKeyId, accessKeySecret, bucket });
+    this.ossClient = new OSS({ region, accessKeyId, accessKeySecret, bucket });
+    return this.ossClient;
+  }
+
+  private get baseUrl(): string {
+    const baseUrl = process.env.OSS_BASE_URL;
+    if (!baseUrl) throw new Error("阿里云 OSS 配置缺失，请检查 OSS_BASE_URL");
+    return baseUrl.replace(/\/$/, "");
   }
 
   async getFileUrl(p: string): Promise<string> {

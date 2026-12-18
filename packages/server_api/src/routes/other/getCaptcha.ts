@@ -21,5 +21,5 @@ export default router.get("/", async (req, res) => {
   // if (req.app.get("env") === "dev") {
   //   data.key = c.text;
   // }
-  res.status(200).send(success(success(data)));
+  res.status(200).send(success(data));
 });

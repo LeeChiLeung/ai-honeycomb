@@ -180,24 +180,31 @@ const svg = ref();
 const captcha = ref();
 const captchaLoading = ref(false);
 async function refreshCaptcha() {
+  if (captchaLoading.value) return;
   captchaLoading.value = true;
-  const rootStyles = getComputedStyle(document.documentElement);
-  const mainColor = rootStyles.getPropertyValue("--mainColor").trim();
-  let { data } = await axios.get("/other/getCaptcha");
-  let svgStr = data.svg
-    .replace(/width="[^"]*"/, "")
-    .replace(/height="[^"]*"/, "")
-    .replace("<svg", '<svg style="width:100%;height:100%;"')
-    // 只替换不是 none 的 fill
-    .replace(/fill="(?!none")[^"]*"/g, `fill="${mainColor}"`)
-    // 只替换不是 none 的 fill:xxx;（style 写法）
-    .replace(/fill:\s*(?!none)[^;"]*;/g, `fill:${mainColor};`)
-    // stroke 统一替换为绿色
-    .replace(/stroke="[^"]*"/g, `stroke="${mainColor}"`)
-    .replace(/stroke:\s*[^;"]*;/g, `stroke:${mainColor};`);
-  svg.value = svgStr;
-  captcha.value = data.captcha;
-  captchaLoading.value = false;
+  try {
+    const { data } = await axios.get("/other/getCaptcha");
+    if (typeof data?.svg !== "string" || !data.captcha) {
+      throw new Error("验证码响应格式错误");
+    }
+    const mainColor = getComputedStyle(document.body).color;
+    svg.value = data.svg
+      .replace(/width="[^"]*"/, "")
+      .replace(/height="[^"]*"/, "")
+      .replace("<svg", '<svg style="width:100%;height:100%;"')
+      .replace(/fill="(?!none")[^"]*"/g, `fill="${mainColor}"`)
+      .replace(/fill:\s*(?!none)[^;"]*;/g, `fill:${mainColor};`)
+      .replace(/stroke="[^"]*"/g, `stroke="${mainColor}"`)
+      .replace(/stroke:\s*[^;"]*;/g, `stroke:${mainColor};`);
+    captcha.value = data.captcha;
+  } catch {
+    svg.value = "";
+    captcha.value = "";
+    MessagePlugin.error("验证码加载失败，请点击刷新");
+  } finally {
+    formData.captcha = "";
+    captchaLoading.value = false;
+  }
 }
 
 onMounted(async () => {

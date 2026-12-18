@@ -8,8 +8,10 @@ export default function jwtCheck<T>(secret: string) {
     if (!authHeader) return res.status(401).send(tokenError())
 
     try {
-      const decoded: any = await checkToken(secret, authHeader);
-      if (decoded) req.user = decoded.data;
+      // 兼容现有管理后台直接传 JWT 的行为，也支持标准 Bearer 认证。
+      const token = authHeader.startsWith("Bearer ") ? authHeader : `Bearer ${authHeader}`;
+      const decoded: any = await checkToken(secret, token);
+      if (decoded) req.user = decoded.data ?? decoded;
       return next();
     } catch (e) {
       return res.status(401).send(tokenError())

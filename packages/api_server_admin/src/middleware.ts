@@ -9,11 +9,13 @@ export function beforeLoader(app: Express) {
   app.use(httpLogger);
 
   //token验证
+  const authenticate = userToken(process.env.ADMIN_TOKEN_SECRET as string);
   app.use((req, res, next) => {
-    if (req.path.includes("/admin/") && !req.path.includes("/other/") && !req.path.includes("/login")) {
-      return userToken(process.env.ADMIN_TOKEN_SECRET as string)(req, res, next);
+    const path = req.path.toLowerCase().replace(/\/+$/, "");
+    if ((req.method === "GET" && path === "/other/getcaptcha") || (req.method === "POST" && path === "/other/login")) {
+      return next();
     }
-    next();
+    return authenticate(req, res, next);
   });
 }
 

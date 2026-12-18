@@ -59,9 +59,7 @@ const onMenuChange = (path) => {
 
 const logout = () => {
   userStore.clearToken();
-  // 使用 location.replace 跳转，替换当前历史条目
-  // 使浏览器前进/后退无法返回已登录的页面
-  window.location.replace("/login");
+  router.replace("/login");
 };
 
 const btnList = computed(() => {

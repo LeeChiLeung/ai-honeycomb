@@ -1,0 +1,184 @@
+name: tf-router
+
+x-backend: &backend
+  image: tf-router-backend:local
+  build:
+    context: .
+    target: backend
+    args:
+      NODE_IMAGE: ${NODE_IMAGE:-docker.io/library/node:24.15.0-bookworm-slim}
+  restart: unless-stopped
+  init: true
+
+x-db-env: &db-env
+  NODE_ENV: prod
+  MYSQL_HOST: mysql
+  MYSQL_PORT: '3306'
+  MYSQL_USER: tf-router
+  MYSQL_DATABASE: tf-router
+  MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Run docker/setup-env.sh first}
+  REDIS_HOST: redis
+  REDIS_PORT: '6379'
+  REDIS_USERNAME: default
+  REDIS_PASSWORD: ${REDIS_PASSWORD:?Run docker/setup-env.sh first}
+  USER_TOKEN_SECRET: ${USER_TOKEN_SECRET:?Run docker/setup-env.sh first}
+  OSS_REGION: ${OSS_REGION:-}
+  OSS_ACCESSKEYID: ${OSS_ACCESSKEYID:-}
+  OSS_ACCESSKEYSECRET: ${OSS_ACCESSKEYSECRET:-}
+  OSS_BUCKET: ${OSS_BUCKET:-}
+  OSS_BASE_URL: ${OSS_BASE_URL:-}
+
+services:
+  mysql:
+    image: ${MYSQL_IMAGE:-docker.io/library/mysql:8.4}
+    environment:
+      MYSQL_DATABASE: tf-router
+      MYSQL_USER: tf-router
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Run docker/setup-env.sh first}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Run docker/setup-env.sh first}
+      TF_ADMIN_USERNAME: ${TF_ADMIN_USERNAME:-admin}
+      TF_ADMIN_PASSWORD: ${TF_ADMIN_PASSWORD:?Run docker/setup-env.sh first}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./tf-router.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./docker/init-admin.sh:/docker-entrypoint-initdb.d/02-admin.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql --protocol=TCP -h 127.0.0.1 -u "$$MYSQL_USER" "$$MYSQL_DATABASE" -e "SELECT id FROM t_adminUser LIMIT 1" >/dev/null 2>&1']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+
+  redis:
+    image: ${REDIS_IMAGE:-docker.io/library/redis:7-alpine}
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Run docker/setup-env.sh first}
+    command: ["sh", "-c", 'exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"']
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -q PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+
+  rabbitmq:
+    image: ${RABBITMQ_IMAGE:-docker.io/library/rabbitmq:4.2-alpine}
+    environment:
+      RABBITMQ_DEFAULT_USER: tf-router
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Run docker/setup-env.sh first}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+      - ./docker/rabbitmq.conf:/etc/rabbitmq/conf.d/20-tf-router.conf:ro
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 15
+      start_period: 20s
+    restart: unless-stopped
+
+  server-api:
+    <<: *backend
+    working_dir: /app/packages/server_api
+    command: ["pnpm", "exec", "tsx", "src/app.ts"]
+    environment:
+      <<: *db-env
+      HTTP_PORT: '62485'
+      KEY_SALT: ${KEY_SALT:?Run docker/setup-env.sh first}
+      SALT_CAPTCHA: ${SALT_CAPTCHA:?Run docker/setup-env.sh first}
+      RABBIT_BASE_URL: amqp://tf-router:${RABBITMQ_PASSWORD:?Run docker/setup-env.sh first}@rabbitmq:5672
+      TENCENT_SECRET_ID: ${TENCENT_SECRET_ID:-}
+      TENCENT_SECRET_KEY: ${TENCENT_SECRET_KEY:-}
+      TENCENT_SMS_APP_ID: ${TENCENT_SMS_APP_ID:-}
+      TENCENT_SMS_SIGN_NAME: ${TENCENT_SMS_SIGN_NAME:-}
+      TENCENT_SMS_REGION: ${TENCENT_SMS_REGION:-ap-guangzhou}
+      TENCENT_CAPTCHA_APPID: ${TENCENT_CAPTCHA_APPID:-}
+      TENCENT_APP_SECRETKEY: ${TENCENT_APP_SECRETKEY:-}
+      TENCENT_SMS_WARNING_TEMPLATE_ID: ${TENCENT_SMS_WARNING_TEMPLATE_ID:-}
+      TENCENT_SMS_REGISTER_TEMPLATE_ID: ${TENCENT_SMS_REGISTER_TEMPLATE_ID:-}
+      VOLC_ACCESS_KEY: ${VOLC_ACCESS_KEY:-}
+      VOLC_SECRET_KEY: ${VOLC_SECRET_KEY:-}
+      VOLC_ASSETGROUP_ID: ${VOLC_ASSETGROUP_ID:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_SECURE: ${SMTP_SECURE:-true}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MCHNO: ${MCHNO:-}
+      APPID: ${APPID:-}
+      PAY_BASE_URL: ${PAY_BASE_URL:-}
+      PRIVATE_KEY: ${PRIVATE_KEY:-}
+      PAY_NOTIFY_URL: ${PAY_NOTIFY_URL:-}
+    depends_on:
+      mysql: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${API_PORT:-62485}:62485"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:62485/').then(r=>{if(r.status>=500)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  admin-api:
+    <<: *backend
+    working_dir: /app/packages/api_server_admin
+    command: ["pnpm", "exec", "tsx", "src/app.ts"]
+    environment:
+      <<: *db-env
+      HTTP_PORT: '62486'
+      ADMIN_TOKEN_SECRET: ${ADMIN_TOKEN_SECRET:?Run docker/setup-env.sh first}
+      SALT_CAPTCHA: ${SALT_CAPTCHA:?Run docker/setup-env.sh first}
+      SALT_KEY: ${SALT_KEY:?Run docker/setup-env.sh first}
+      S3_PUBLIC_URL: ${S3_PUBLIC_URL:-}
+    depends_on:
+      mysql: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:62486/other/getCaptcha').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  worker:
+    <<: *backend
+    working_dir: /app/packages/serve_api_mq
+    command: ["pnpm", "exec", "tsx", "src/app.ts"]
+    environment:
+      NODE_ENV: prod
+      RABBITMQ_URL: amqp://tf-router:${RABBITMQ_PASSWORD:?Run docker/setup-env.sh first}@rabbitmq:5672
+      RABBITMQ_NAME: generateTask
+      RABBITMQ_SYNC_IMAGE_NAME: syncImageTask
+      CONCURRENCY: ${WORKER_CONCURRENCY:-1}
+    depends_on:
+      rabbitmq: {condition: service_healthy}
+
+  frontend:
+    image: tf-router-frontend:local
+    build:
+      context: .
+      target: frontend
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:-docker.io/library/node:24.15.0-bookworm-slim}
+        NGINX_IMAGE: ${NGINX_IMAGE:-docker.io/library/nginx:1.28-alpine}
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${ADMIN_PORT:-58884}:80"
+      - "${BIND_ADDRESS:-127.0.0.1}:${WEB_PORT:-58885}:81"
+    depends_on:
+      server-api: {condition: service_healthy}
+      admin-api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1/ && wget -qO /dev/null http://127.0.0.1:81/"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
+  redis-data:
+  rabbitmq-data:

@@ -329,6 +329,36 @@ TF-Router/
 
 ## 快速开始
 
+### Docker / Podman 部署
+
+在项目根目录执行以下命令。Compose 会构建三个后端服务及两个前端，并启动独立的 MySQL、Redis 和 RabbitMQ 容器。首次启动时自动导入 `tf-router.sql`，并创建管理员账号。
+
+```bash
+./docker/setup-env.sh
+docker compose up -d --build
+docker compose ps
+```
+
+使用 Podman 时，执行：
+
+```bash
+./docker/setup-env.sh
+PODMAN_COMPOSE_PROVIDER=podman-compose podman compose up -d --build
+PODMAN_COMPOSE_PROVIDER=podman-compose podman compose ps
+```
+
+| 服务 | 本地地址 |
+| --- | --- |
+| 管理后台 | http://127.0.0.1:58884 |
+| 用户控制台 | http://127.0.0.1:58885 |
+| 模型 API | http://127.0.0.1:62485 |
+
+初始管理员账号及随机密码保存在项目根目录的 `.env` 中，可通过 `grep '^TF_ADMIN_' .env` 查看。数据库、Redis 和 RabbitMQ 使用持久化数据卷，重复启动不会覆盖已有数据库和管理员密码。
+
+端口默认仅绑定本机回环地址。远程部署时，可在 `.env` 中按需配置 `BIND_ADDRESS`、`API_PORT`、`ADMIN_PORT`、`WEB_PORT`。图像、视频上游供应商及计费规则需要在后台配置；文件存储、短信、邮件和支付功能需另行填写对应服务的环境变量，见本文环境变量章节。
+
+使用 `docker compose logs -f` 查看服务日志，使用 `docker compose down` 停止并移除容器（保留数据卷）。Podman 使用对应的 `podman compose` 命令。
+
 ### 环境要求
 
 - **Node.js** >= 24.15.0
