@@ -39,12 +39,11 @@ export function transformVideoCompatBody(body: {
     lastBody.metadata = metadata;
     lastBody.model = "wan2.6"
   } else if (uppserName.includes("doubao") || uppserName.includes("seedance")) {
-    const { image_roles, references } = metadata;
+    const meta = metadata ?? {};
+    lastBody.metadata = { ...meta };
+    const { image_roles } = meta;
     if (image_roles && Array.isArray(image_roles) && image_roles.length) {
-      lastBody.metadata = {
-        ...metadata,
-        references: [],
-      };
+      (lastBody.metadata as any).references = [];
       let index = 0;
       for (const item of image_roles) {
         (lastBody.metadata as any).references.push({

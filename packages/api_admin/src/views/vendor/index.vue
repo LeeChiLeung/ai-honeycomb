@@ -27,13 +27,50 @@
 
       <t-table row-key="id" :data="suppliers" :columns="columns" :loading="listLoading" :pagination="pagination"
         :hover="true" table-layout="fixed" @page-change="onPageChange">
+        <template #preset="{ row }">
+          <div class="preset-cell">
+            <template v-if="rowModeInfo(row).mode === 'preset'">
+              <t-tag
+                v-for="pid in rowModeInfo(row).presets"
+                :key="pid"
+                size="small"
+                theme="primary"
+                variant="light"
+              >
+                {{ presetLabel(pid) }}
+              </t-tag>
+            </template>
+            <t-tag v-else size="small" theme="default" variant="light">自定义代码</t-tag>
+          </div>
+        </template>
+        <template #models="{ row }">
+          <div class="models-cell">
+            <template v-if="row.models?.length">
+              <t-tag
+                v-for="m in row.models.slice(0, 3)"
+                :key="m.id ?? m.codeName"
+                size="small"
+                variant="outline"
+              >
+                {{ m.codeName }}
+              </t-tag>
+              <span v-if="row.models.length > 3" class="more-count">+{{ row.models.length - 3 }}</span>
+            </template>
+            <span v-else class="muted-text">未绑定</span>
+          </div>
+        </template>
+        <template #state="{ row }">
+          <t-tag size="small" :theme="row.state == 1 ? 'success' : 'danger'" variant="light">
+            {{ row.state == 1 ? "启用" : "禁用" }}
+          </t-tag>
+        </template>
         <template #action="{ row }">
           <t-space>
               <t-button :theme="row.state == 1 ? 'danger':'primary'" variant="text" @click="changeState(row)">{{row.state == 1 ? '禁用' : '启用'}}</t-button>
             <t-button theme="primary" variant="text" @click="openEditDialog(row)">编辑</t-button>
             <t-button theme="danger" variant="text" @click="handleDelete(row)">删除</t-button>
           </t-space>
-           
+
         </template>
       </t-table>
     </t-card>
@@ -49,6 +86,7 @@ import request from "@/utils/axios";
 import type { TableProps } from "tdesign-vue-next";
 import { DialogPlugin, MessagePlugin } from "tdesign-vue-next";
 import VendorFormDialog from "./components/vendorFormDialog.vue";
+import { getSupplierPresetMeta, summarizeSupplierCodeMode, type SupplierPresetId } from "../../../../../shared/supplierPresets";
 import type { ApiResponse, FuseValue, SupplierFormMode, SupplierFormPayload, SupplierListData, SupplierListParams, TSupplier } from "./types";
 
 type SupplierFilters = {
@@ -86,12 +124,22 @@ const pagination = reactive<NonNullable<TableProps["pagination"]>>({
 });
 
 const columns: NonNullable<TableProps["columns"]> = [
-  { colKey: "id", title: "ID",  align: "center" },
-  { colKey: "name", title: "名称",  ellipsis: true },
-  { colKey: "code", title: "代码", ellipsis: true },
-  { colKey: "weight", title: "权重", align: "right" },
-  { colKey: "action", title: "操作",  align: "center", fixed: "right" },
+  { colKey: "id", title: "ID", width: 80, align: "center" },
+  { colKey: "name", title: "名称", width: 180, ellipsis: true },
+  { colKey: "preset", title: "接入方式 / 协议", minWidth: 200 },
+  { colKey: "models", title: "绑定模型", minWidth: 220 },
+  { colKey: "weight", title: "权重", width: 90, align: "right" },
+  { colKey: "state", title: "状态", width: 90, align: "center" },
+  { colKey: "action", title: "操作", width: 180, align: "center", fixed: "right" },
 ];
+
+function rowModeInfo(row: TSupplier) {
+  return summarizeSupplierCodeMode(row.code ?? "");
+}
+
+function presetLabel(id: SupplierPresetId): string {
+  return getSupplierPresetMeta(id)?.label ?? id;
+}
 
 const dialogVisible = ref(false);
 const dialogMode = ref<SupplierFormMode>("create");
@@ -306,6 +354,20 @@ onMounted(() => {
     align-items: center;
     justify-content: center;
     gap: 4px;
+  }
+
+  .preset-cell,
+  .models-cell {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .more-count,
+  .muted-text {
+    font-size: 12px;
+    color: var(--td-text-color-secondary);
   }
 }
 

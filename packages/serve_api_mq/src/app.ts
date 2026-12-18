@@ -73,6 +73,7 @@ async function pollTask(pollReq: PollReq, upstreamTaskId: string): Promise<any> 
     const resp = await axios.post(url, body, {
       headers,
       timeout,
+      proxy: false,
     });
     return resp.data;
   }
@@ -80,6 +81,7 @@ async function pollTask(pollReq: PollReq, upstreamTaskId: string): Promise<any> 
   const resp = await axios.get(url, {
     headers,
     timeout,
+    proxy: false,
   });
 
   return resp.data;
@@ -107,7 +109,7 @@ function parseStatus(data: any): "pending" | "succeeded" | "failed" {
   if (["succeeded", "success", "succeed", "completed", "done", "finish", "finished", "Success", "SUCCESS"].includes(raw)) {
     return "succeeded";
   }
-  if (["failed", "failure", "error", "cancelled", "canceled", "FAILED"].includes(raw)) {
+  if (["failed", "failure", "error", "expired", "cancelled", "canceled", "FAILED"].includes(raw)) {
     return "failed";
   }
   return "pending";
@@ -152,7 +154,7 @@ async function pollUntilComplete(
       pollData = await pollTask(pollReq, upstreamTaskId);
       logger.mq.debug([...logTags, `第${count}次轮询`], pollData);
     } catch (err: any) {
-      logger.mq.warn([...logTags, `第${count}次轮询失败`], err?.response?.data);
+      logger.mq.warn([...logTags, `第${count}次轮询失败`], err?.response?.data ?? err?.message ?? String(err));
       continue;
     }
 

@@ -1,6 +1,6 @@
 {
   "extends": "@vue/tsconfig/tsconfig.dom.json",
-  "include": ["env.d.ts", "src/**/*", "src/**/*.vue", "../../shared/systemConfigDefaults.ts", "../../shared/browserBranding.ts", "../../shared/contentSecurity.ts"],
+  "include": ["env.d.ts", "src/**/*", "src/**/*.vue", "../../shared/systemConfigDefaults.ts", "../../shared/browserBranding.ts", "../../shared/contentSecurity.ts", "../../shared/supplierPresets.ts"],
   "exclude": ["src/**/__tests__/*"],
   "compilerOptions": {
     "composite": true,

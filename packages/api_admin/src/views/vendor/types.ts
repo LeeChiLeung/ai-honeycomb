@@ -6,6 +6,34 @@ export interface ApiResponse<T> {
 
 export type FuseValue = 1 | 0 | -1;
 
+export type QuickModelType = "text" | "image" | "video" | "audio";
+export type QuickBillingType = 0 | 1 | 2;
+
+export interface QuickModelSummary {
+  id?: number;
+  name: string;
+  codeName: string;
+  supplierId?: number;
+  type: QuickModelType;
+  state: number;
+  billingType: number;
+  inputPrice?: number;
+  outputPrice?: number;
+  fixedPrice?: number;
+}
+
+export interface QuickModelPayload {
+  id?: number;
+  name: string;
+  codeName?: string;
+  type: QuickModelType;
+  billingType?: QuickBillingType;
+  inputPrice?: number;
+  outputPrice?: number;
+  fixedPrice?: number;
+  state?: 0 | 1 | 2;
+}
+
 export interface TSupplier {
   id?: number;
   code?: string | null;
@@ -13,7 +41,8 @@ export interface TSupplier {
   fuse?: FuseValue | null;
   weight?: number | null;
   creationTime?: number | null;
-  state:number
+  state: number;
+  models?: QuickModelSummary[];
 }
 
 export interface SupplierListParams {
@@ -35,6 +64,8 @@ export interface SupplierFormPayload {
   code: string;
   name: string;
   weight: number;
+  models?: QuickModelPayload[];
+  removeModelIds?: number[];
 }
 
 export type SupplierFormMode = "create" | "edit";

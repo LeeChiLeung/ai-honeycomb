@@ -3,6 +3,7 @@ import u from "@/utils";
 import { z } from "zod";
 import { success, error } from "@/lib/responseFormat";
 import { validateFields } from "@/middleware/middleware";
+import { formatQuickModelSummary, type QuickModelSummary } from "@/utils/supplierQuickModels";
 const router = express.Router();
 
 export default router.post(
@@ -74,6 +75,27 @@ export default router.post(
       .count("* as total")
       .first();
 
-    res.status(200).send(success({ data, total: total?.total || 0 }));
+    const supplierIds = data.map((item: any) => item.id).filter((sid: unknown): sid is number => typeof sid === "number");
+    const modelsBySupplier = new Map<number, QuickModelSummary[]>();
+    if (supplierIds.length > 0) {
+      const modelRows = await u
+        .knex("t_model")
+        .whereIn("supplierId", supplierIds)
+        .select("id", "name", "codeName", "supplierId", "type", "state", "billingType", "billingData")
+        .orderBy("id", "asc");
+      for (const row of modelRows) {
+        if (typeof row.supplierId !== "number") continue;
+        const list = modelsBySupplier.get(row.supplierId) ?? [];
+        list.push(formatQuickModelSummary(row));
+        modelsBySupplier.set(row.supplierId, list);
+      }
+    }
+
+    const enriched = data.map((item: any) => ({
+      ...item,
+      models: modelsBySupplier.get(item.id) ?? [],
+    }));
+
+    res.status(200).send(success({ data: enriched, total: total?.total || 0 }));
   },
 );
