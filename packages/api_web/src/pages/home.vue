@@ -1,237 +1,247 @@
 <template>
   <div class="home">
-    <header role="banner">
-      <nav class="tabber f ac jb" aria-label="主导航">
-        <div class="logoBox ac" :aria-label="systemConfig.systemName + ' Logo'">
-          <img :src="systemConfig.logoUrl" :alt="systemConfig.systemName + ' Logo'" @error="systemConfig.fallbackBrandImage" />
-          <span>{{ systemConfig.systemName }}</span>
-        </div>
-        <div class="modelTab ac jb" role="menubar">
-          <span v-for="(item, index) in spanList" :key="index" role="menuitem" :tabindex="item.name === '接入文档' ? 0 : undefined" @click="item.name === '接入文档' && openDocs()" @keydown.enter="item.name === '接入文档' && openDocs()">{{ item.name }}</span>
-        </div>
-        <div class="btnBox ac">
-          <t-button theme="default" variant="outline" shape="round" @click="gotoLogin" aria-label="登录账号">登录</t-button>
-          <t-button theme="primary" shape="round" aria-label="免费试用">试用</t-button>
-        </div>
-      </nav>
-    </header>
-    <main class="main pagePadding">
-      <section class="introDuction" aria-label="产品介绍">
-        <span class="head">全部官方渠道 · 稳定可信赖</span>
-        <h1>企业级AI API中转</h1>
-        <p>直连主流大模型官方 API</p>
-        <p>质量优先、稳定优先，让你的业务零风险接入 AI 能力，享受官方批量折扣价格</p>
-        <div class="btnBox ac jc">
-          <t-button theme="primary" shape="round" size="large" class="btn" :aria-label="'免费试用 ' + systemConfig.systemName">免费试用</t-button>
-          <t-button theme="default" variant="outline" shape="round" size="large" class="btn" aria-label="查看接入文档" @click="openDocs">查看文档</t-button>
-        </div>
-      </section>
-      <section class="dataBox" aria-label="平台数据">
-        <div class="head ac jb" role="list" aria-label="核心指标">
-          <div class="item fc" v-for="(i, index) in dataItem" :key="index" role="listitem">
-            <span class="title">{{ i.title }}</span>
-            <strong class="number">{{ i.number }}</strong>
-          </div>
-        </div>
-        <div class="cardInfo" role="list" aria-label="产品特性">
-          <article class="itemCard fc jb" v-for="(item, index) in cardItems" :key="index" role="listitem">
-            <div class="headIcon">
-              <img :src="item.icon" :alt="item.title + ' 图标'" width="40" height="40" />
-            </div>
-            <div class="itemContent">
-              <h3 class="title">{{ item.title }}</h3>
-              <p class="content">{{ item.content }}</p>
-            </div>
-            <div class="fotterData">{{ item.fotterData }}</div>
-          </article>
-        </div>
+    <PublicNavbar :show-landing-anchors="!hasCustomHome" @navigate-section="scrollToSection" />
+
+    <main v-if="hasCustomHome" class="custom-home-main">
+      <section class="custom-home-card" aria-label="站点首页内容">
+        <SafeContentPreview
+          :value="systemConfig.config.homeContent"
+          format="markdown"
+          editor-id="home-content-preview"
+        />
       </section>
     </main>
 
-    <div class="backWhite">
-      <section class="modelList pagePadding" aria-label="支持的模型列表">
-        <h2 class="modelHeadTitle">覆盖主流模型 持续更新</h2>
-        <p class="modelContent">实时同步官方最新版本，模型上线即同步，无需等待</p>
-        <div class="tabList ac jc" role="tablist" aria-label="模型分类">
-          <span
-            class="itemTab"
-            :class="{ active: activeTag == item.value }"
-            v-for="item in modelTabList"
-            :key="item.value"
-            role="tab"
-            :aria-selected="activeTag == item.value"
-            @click="activeTag = item.value">
-            {{ item.label }}
-          </span>
-        </div>
-        <div class="allModels" role="tabpanel">
-          <article class="itemModel fc" v-for="(item, index) in modelList" :key="index" :aria-label="item.name">
-            <div class="fc headBottom">
-              <div class="ac modelTitle">
-                <span class="icon" aria-hidden="true"></span>
-                <h3 class="title">{{ item.name }}</h3>
-              </div>
-              <div class="itemTag ac">
-                <t-tag v-for="tag in item.tags" :key="tag" color="white">{{ tag }}</t-tag>
-              </div>
+    <template v-else>
+      <main class="main pagePadding">
+        <section class="introDuction" aria-label="产品介绍">
+          <span class="head">全部官方渠道 · 稳定可信赖</span>
+          <h1>企业级AI API中转</h1>
+          <p>直连主流大模型官方 API</p>
+          <p>质量优先、稳定优先，让你的业务零风险接入 AI 能力，享受官方批量折扣价格</p>
+          <div class="btnBox ac jc">
+            <t-button
+              theme="primary"
+              shape="round"
+              size="large"
+              class="btn"
+              :aria-label="(isLoggedIn ? '进入控制台 ' : '免费试用 ') + systemConfig.systemName"
+              @click="gotoStart"
+            >
+              {{ isLoggedIn ? "进入控制台" : "免费试用" }}
+            </t-button>
+            <t-button theme="default" variant="outline" shape="round" size="large" class="btn" aria-label="查看接入文档" @click="openDocs">
+              查看文档
+            </t-button>
+          </div>
+        </section>
+        <section class="dataBox" aria-label="平台数据">
+          <div class="head ac jb" role="list" aria-label="核心指标">
+            <div class="item fc" v-for="(i, index) in dataItem" :key="index" role="listitem">
+              <span class="title">{{ i.title }}</span>
+              <strong class="number">{{ i.number }}</strong>
             </div>
-            <div class="fc priceBox">
-              <del class="originalPrice" aria-label="官方原价">¥1.00</del>
-              <span class="discountPrice" aria-label="中转折扣价">¥0.80</span>
+          </div>
+          <div class="cardInfo" role="list" aria-label="产品特性">
+            <article class="itemCard fc jb" v-for="(item, index) in cardItems" :key="index" role="listitem">
+              <div class="headIcon">
+                <img :src="item.icon" :alt="item.title + ' 图标'" width="40" height="40" />
+              </div>
+              <div class="itemContent">
+                <h3 class="title">{{ item.title }}</h3>
+                <p class="content">{{ item.content }}</p>
+              </div>
+              <div class="fotterData">{{ item.fotterData }}</div>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <div class="backWhite">
+        <section id="models" class="modelList pagePadding" aria-label="支持的模型列表">
+          <h2 class="modelHeadTitle">覆盖主流模型 持续更新</h2>
+          <p class="modelContent">实时同步官方最新版本，模型上线即同步，无需等待</p>
+          <div class="tabList ac jc" role="tablist" aria-label="模型分类">
+            <span
+              class="itemTab"
+              :class="{ active: activeTag == item.value }"
+              v-for="item in modelTabList"
+              :key="item.value"
+              role="tab"
+              :aria-selected="activeTag == item.value"
+              @click="activeTag = item.value"
+            >
+              {{ item.label }}
+            </span>
+          </div>
+          <div class="allModels" role="tabpanel">
+            <article class="itemModel fc" v-for="(item, index) in filteredModels" :key="index" :aria-label="item.name">
+              <div class="fc headBottom">
+                <div class="ac modelTitle">
+                  <span class="icon" aria-hidden="true"></span>
+                  <h3 class="title">{{ item.name }}</h3>
+                </div>
+                <div class="itemTag ac">
+                  <t-tag v-for="tag in item.tags" :key="tag" color="white">{{ tag }}</t-tag>
+                </div>
+              </div>
+              <div class="fc priceBox">
+                <del class="originalPrice" aria-label="官方原价">{{ item.originalPrice }}</del>
+                <span class="discountPrice" aria-label="中转折扣价">{{ item.discountPrice }}</span>
+              </div>
+              <t-button theme="success" variant="outline" :aria-label="'立即使用 ' + item.name" @click="gotoStart">
+                立即使用
+              </t-button>
+            </article>
+          </div>
+        </section>
+        <section class="dataInfo pagePadding" aria-label="平台真实数据">
+          <h2 class="headTitle">数据说话</h2>
+          <p class="headDesc">我们只统计真实运行数据，从不虚标</p>
+          <div class="infoGrid" role="list">
+            <div class="fc infoList" v-for="(item, index) in dataInfoList" :key="index" style="gap: 8px" role="listitem">
+              <strong class="info">{{ item.info }}</strong>
+              <span class="title">{{ item.title }}</span>
+              <p class="content">{{ item.content }}</p>
             </div>
-            <t-button theme="success" variant="outline" :aria-label="'立即使用 ' + item.name">立即节省</t-button>
-          </article>
-        </div>
-      </section>
-      <section class="dataInfo pagePadding" aria-label="平台真实数据">
-        <h2 class="headTitle">数据说话</h2>
-        <p class="headDesc">我们只统计真实运行数据，从不虚标</p>
-        <div class="infoGrid" role="list">
-          <div class="fc infoList" v-for="(item, index) in dataInfoList" :key="index" style="gap: 8px" role="listitem">
-            <strong class="info">{{ item.info }}</strong>
-            <span class="title">{{ item.title }}</span>
-            <p class="content">{{ item.content }}</p>
+          </div>
+        </section>
+      </div>
+
+      <section class="accessBox pagePadding" aria-label="快速接入指南">
+        <h2 class="headTitle">5分钟完成接入 兼容 OpenAI SDK</h2>
+        <p class="headDesc">不需要学习新的 SDK，不需要修改业务逻辑，只需两行改动</p>
+        <div class="accessSteps ac jb" role="list" aria-label="接入步骤">
+          <div class="step" role="listitem">
+            <div class="stepTitle">Step 1</div>
+            <h3 class="stepDesc">注册并获取 API Key</h3>
+            <p class="stepInfo">注册账号，获得控制台权限后即可生成专属 API Key</p>
+          </div>
+          <div class="stepArrow" aria-hidden="true"><img :src="chevronRight" alt="" /></div>
+          <div class="step" role="listitem">
+            <div class="stepTitle">Step 2</div>
+            <h3 class="stepDesc">替换 base_url</h3>
+            <p class="stepInfo">将你的代码中的 base_url 替换为平台地址，其他参数不变</p>
+          </div>
+          <div class="stepArrow" aria-hidden="true">
+            <img :src="chevronRight" alt="" />
+          </div>
+          <div class="step" role="listitem">
+            <div class="stepTitle">Step 3</div>
+            <h3 class="stepDesc">开始调用</h3>
+            <p class="stepInfo">用 OpenAI SDK 或兼容工具直接调用，无需额外开发</p>
           </div>
         </div>
-      </section>
-    </div>
-    <section class="accessBox pagePadding" aria-label="快速接入指南">
-      <h2 class="headTitle">5分钟完成接入 兼容 OpenAI SDK</h2>
-      <p class="headDesc">不需要学习新的 SDK，不需要修改业务逻辑，只需两行改动</p>
-      <div class="accessSteps ac jb" role="list" aria-label="接入步骤">
-        <div class="step" role="listitem">
-          <div class="stepTitle">Step 1</div>
-          <h3 class="stepDesc">注册并获取 API Key</h3>
-          <p class="stepInfo">注册账号，获得控制台权限后即可生成专属 API Key</p>
-        </div>
-        <div class="stepArrow" aria-hidden="true"><img :src="chevronRight" alt="" /></div>
-        <div class="step" role="listitem">
-          <div class="stepTitle">Step 2</div>
-          <h3 class="stepDesc">替换 base_url</h3>
-          <p class="stepInfo">将你的代码中的 base_url 替换为平台地址，其他参数不变</p>
-        </div>
-        <div class="stepArrow" aria-hidden="true">
-          <img :src="chevronRight" alt="" />
-        </div>
-        <div class="step" role="listitem">
-          <div class="stepTitle">Step 3</div>
-          <h3 class="stepDesc">开始调用</h3>
-          <p class="stepInfo">用 OpenAI SDK 或兼容工具直接调用，无需额外开发</p>
-        </div>
-      </div>
-      <div class="code-demo" aria-label="代码示例">
-        <pre aria-label="Python OpenAI SDK 接入示例">
-<span style="color:#999">// Python · OpenAI SDK</span>
+        <div class="code-demo" aria-label="代码示例">
+          <pre aria-label="Python OpenAI SDK 接入示例">
+<span style="color:#999"># Python · OpenAI SDK</span>
 from openai import OpenAI
-client = OpenAI(api_key="sk-你的-original-key", base_url="{{ systemConfig.apiBaseUrl }}")
+client = OpenAI(api_key="sk-你的-api-key", base_url="{{ systemConfig.apiBaseUrl }}")
 response = client.chat.completions.create(
     model="gpt-4o",
     messages=[{"role": "user", "content": "Hello!"}]
 )
 print(response.choices[0].message.content)
-    </pre>
-      </div>
-    </section>
-    <section class="priceTrend pagePadding" aria-label="价格对比表">
-      <div class="head fc jc ac">
-        <h2 class="headTitle">透明定价 官方折扣直达</h2>
-        <p class="headDesc">按量付费，无月租，无最低消费，余额永久有效</p>
-      </div>
-      <div class="priceBody">
-        <t-table row-key="index" :data="tableData" :columns="columns" bordered lazy-load>
-          <template #lessRatio="{ row }">
-            <t-tag theme="success" variant="light">节省{{ row.lessRatio }}%</t-tag>
-          </template>
-          <template #officialInputPrice="{ row }">
-            <del class="delCls">￥{{ row.officialInputPrice }}/M</del>
-          </template>
-          <template #inputPrice="{ row }">
-            <span class="realCls">￥{{ row.inputPrice }}/M</span>
-          </template>
-          <template #officialOutPrice="{ row }">
-            <del class="delCls">￥{{ row.officialOutPrice }}/M</del>
-          </template>
-          <template #outPrice="{ row }">
-            <span class="realCls">￥{{ row.outPrice }}/M</span>
-          </template>
-        </t-table>
-      </div>
-      <div style="text-align: center">
-        价格实时与官方同步 · 汇率按当日结算 · 
-        <span class="hrefClick" @click="">查看完整价格表 →</span>
-      </div>
-    </section>
-    <div class="whoUseBox pagePadding">
-      <div class="headTitle">谁在用这个平台</div>
-      <div class="headDesc">从个人开发者到大型企业，都在用 {{ systemConfig.systemName }} 降低成本、提升稳定性</div>
-      <div class="useBody">
-        <div class="itemUse fc jb" v-for="(item, index) in itemUseList" :key="index">
-          <div class="icon">{{ item.icon }}</div>
-          <div>
-            <div class="title">{{ item.title }}</div>
-            <div class="desc">{{ item.desc }}</div>
-          </div>
+          </pre>
+        </div>
+      </section>
 
-          <div class="tag">{{ item.tag }}</div>
+      <section id="pricing" class="priceTrend pagePadding" aria-label="价格对比表">
+        <div class="head fc jc ac">
+          <h2 class="headTitle">透明定价 官方折扣直达</h2>
+          <p class="headDesc">按量付费，无月租，无最低消费，余额永久有效</p>
         </div>
-      </div>
-    </div>
-    <section class="faqBox pagePadding" aria-label="常见问题" itemscope itemtype="https://schema.org/FAQPage">
-      <h2 class="faqTit">有疑问？这里有答案</h2>
-      <div class="faqGrid">
-        <article
-          class="faqItem fc"
-          v-for="(item, index) in quesList"
-          :key="index"
-          itemscope
-          itemprop="mainEntity"
-          itemtype="https://schema.org/Question">
-          <h3 class="ques" itemprop="name">{{ item.ques }}</h3>
-          <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer">
-            <p class="answer" itemprop="text">{{ item.answer }}</p>
-          </div>
-        </article>
-      </div>
-    </section>
-    <footer class="blackBox" role="contentinfo">
-      <div class="footerInfo">
-        <h2 class="headTitle">注册开始免费使用</h2>
-        <p class="headDesc">注册即送试用额度，无需绑卡，5分钟内完成接入，体验官方渠道的稳定与实惠</p>
-        <div class="btnBox">
-          <t-button theme="default" variant="outline" shape="round" size="large" class="btn" :aria-label="'免费注册 ' + systemConfig.systemName + ' 账号'">免费注册</t-button>
-          <t-button theme="primary" shape="round" size="large" class="btn" aria-label="查看 API 接入文档" @click="openDocs">接入文档</t-button>
+        <div class="priceBody">
+          <t-table row-key="model" :data="tableData" :columns="columns" bordered lazy-load>
+            <template #lessRatio="{ row }">
+              <t-tag theme="success" variant="light">节省{{ row.lessRatio }}%</t-tag>
+            </template>
+            <template #officialInputPrice="{ row }">
+              <del class="delCls">￥{{ row.officialInputPrice }}/M</del>
+            </template>
+            <template #inputPrice="{ row }">
+              <span class="realCls">￥{{ row.inputPrice }}/M</span>
+            </template>
+            <template #officialOutPrice="{ row }">
+              <del class="delCls">￥{{ row.officialOutPrice }}/M</del>
+            </template>
+            <template #outPrice="{ row }">
+              <span class="realCls">￥{{ row.outPrice }}/M</span>
+            </template>
+          </t-table>
         </div>
-      </div>
-      <div class="footerLogo ac jb">
-        <div class="logoInfo fc">
-          <div class="ac">
-            <img class="footLogoImage" :src="systemConfig.logoUrl" :alt="systemConfig.systemName + ' Logo'" @error="systemConfig.fallbackBrandImage" />
-            <span class="logoText">{{ systemConfig.systemName }}</span>
-          </div>
-          <div class="desc">
-            Experience a new level of productivity and artistic expression with the IQUNIX SUPER series, a finely crafted keyboard designed to elevate
-            your creativity.
-          </div>
+        <div style="text-align: center">
+          价格实时与官方同步 · 汇率按当日结算 ·&nbsp;
+          <button type="button" class="hrefClick" @click="gotoModels">查看完整价格表 →</button>
         </div>
-        <div class="ulInfo ac">
-          <div class="fc infoText" v-for="(item, index) in footerInfoList" :key="index">
-            <div class="title">{{ item.title }}</div>
-            <div class="fc desc" v-for="sub in item.list" :key="sub">
-              <span>{{ sub }}</span>
+      </section>
+
+      <div class="whoUseBox pagePadding">
+        <div class="headTitle">谁在用这个平台</div>
+        <div class="headDesc">从个人开发者到大型企业，都在用 {{ systemConfig.systemName }} 降低成本、提升稳定性</div>
+        <div class="useBody">
+          <div class="itemUse fc jb" v-for="(item, index) in itemUseList" :key="index">
+            <div class="icon">{{ item.icon }}</div>
+            <div>
+              <div class="title">{{ item.title }}</div>
+              <div class="desc">{{ item.desc }}</div>
             </div>
+            <div class="tag">{{ item.tag }}</div>
           </div>
         </div>
       </div>
-      <div class="footerMain ac jc">
-        <a href="" rel="noopener" aria-label="ICP备案号">备案号</a>
-        <span>© {{ new Date().getFullYear() }} {{ systemConfig.systemName }}</span>
-      </div>
-    </footer>
+
+      <section id="faq" class="faqBox pagePadding" aria-label="常见问题" itemscope itemtype="https://schema.org/FAQPage">
+        <h2 class="faqTit">有疑问？这里有答案</h2>
+        <div class="faqGrid">
+          <article
+            class="faqItem fc"
+            v-for="(item, index) in quesList"
+            :key="index"
+            itemscope
+            itemprop="mainEntity"
+            itemtype="https://schema.org/Question"
+          >
+            <h3 class="ques" itemprop="name">{{ item.ques }}</h3>
+            <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer">
+              <p class="answer" itemprop="text">{{ item.answer }}</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="ctaBanner" aria-label="立即开始">
+        <div class="footerInfo">
+          <h2 class="headTitle">{{ isLoggedIn ? "前往控制台管理密钥与用量" : "注册开始免费使用" }}</h2>
+          <p class="headDesc">5分钟内完成接入，体验官方渠道的稳定与实惠</p>
+          <div class="btnBox">
+            <t-button
+              theme="default"
+              variant="outline"
+              shape="round"
+              size="large"
+              class="btn cta-outline-btn"
+              :aria-label="(isLoggedIn ? '进入控制台 ' : '免费注册 ') + systemConfig.systemName"
+              @click="gotoStart"
+            >
+              {{ isLoggedIn ? "进入控制台" : "免费注册" }}
+            </t-button>
+            <t-button theme="primary" shape="round" size="large" class="btn" aria-label="查看 API 接入文档" @click="openDocs">
+              接入文档
+            </t-button>
+          </div>
+        </div>
+      </section>
+    </template>
+
+    <SiteFooter />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { useRouter } from "vue-router";
+import type { EnhancedTableProps } from "tdesign-vue-next";
 import circuitBoard from "@/assets/home/circuitBoard.svg";
 import fileCheck from "@/assets/home/fileCheck.svg";
 import network from "@/assets/home/network.svg";
@@ -239,118 +249,43 @@ import routeSvg from "@/assets/home/route.svg";
 import shieldAlert from "@/assets/home/shieldAlert.svg";
 import ticket from "@/assets/home/ticket.svg";
 import chevronRight from "@/assets/home/chevronRight.svg";
+import PublicNavbar from "@/components/PublicNavbar.vue";
+import SafeContentPreview from "@/components/SafeContentPreview.vue";
+import SiteFooter from "@/components/SiteFooter.vue";
 import useSystemConfigStore from "@/stores/systemConfig";
-import type { EnhancedTableProps, ButtonProps, AllTableInstanceFunctions } from "tdesign-vue-next";
+import useUserStore from "@/stores/user";
 
 const router = useRouter();
 const systemConfig = useSystemConfigStore();
+const userStore = useUserStore();
+
+const isLoggedIn = computed(() => Boolean(userStore.token));
+const hasCustomHome = computed(() => Boolean(systemConfig.homeContent));
 
 const columns: EnhancedTableProps["columns"] = [
-  {
-    colKey: "model",
-    width: "auto",
-    title: "模型",
-  },
-  {
-    colKey: "officialInputPrice",
-    title: "官方输入价",
-    width: "auto",
-  },
-  {
-    colKey: "inputPrice",
-    title: "中转输入价",
-    width: "auto",
-  },
-  {
-    colKey: "officialOutPrice",
-    title: "官方输出价",
-    width: "auto",
-  },
-  {
-    colKey: "outPrice",
-    title: "中转输出价",
-    width: "auto",
-  },
-  {
-    colKey: "lessRatio",
-    title: "节省",
-  },
+  { colKey: "model", width: "auto", title: "模型" },
+  { colKey: "officialInputPrice", title: "官方输入价", width: "auto" },
+  { colKey: "inputPrice", title: "中转输入价", width: "auto" },
+  { colKey: "officialOutPrice", title: "官方输出价", width: "auto" },
+  { colKey: "outPrice", title: "中转输出价", width: "auto" },
+  { colKey: "lessRatio", title: "节省" },
 ];
+
 const tableData = ref([
-  {
-    model: "GPT-4O",
-    officialInputPrice: "0.018",
-    inputPrice: "0.011",
-    officialOutPrice: "0.018",
-    outPrice: "0.033",
-    lessRatio: "39",
-  },
-  {
-    model: "GPT-4O",
-    officialInputPrice: "0.018",
-    inputPrice: "0.011",
-    officialOutPrice: "0.018",
-    outPrice: "0.033",
-    lessRatio: "39",
-  },
-  {
-    model: "GPT-4O",
-    officialInputPrice: "0.018",
-    inputPrice: "0.011",
-    officialOutPrice: "0.018",
-    outPrice: "0.033",
-    lessRatio: "39",
-  },
-  {
-    model: "GPT-4O",
-    officialInputPrice: "0.018",
-    inputPrice: "0.011",
-    officialOutPrice: "0.018",
-    outPrice: "0.033",
-    lessRatio: "39",
-  },
+  { model: "GPT-4o", officialInputPrice: "0.018", inputPrice: "0.011", officialOutPrice: "0.072", outPrice: "0.044", lessRatio: "39" },
+  { model: "Claude 3.7 Sonnet", officialInputPrice: "0.022", inputPrice: "0.015", officialOutPrice: "0.108", outPrice: "0.072", lessRatio: "33" },
+  { model: "Gemini 2.5 Pro", officialInputPrice: "0.009", inputPrice: "0.006", officialOutPrice: "0.072", outPrice: "0.048", lessRatio: "33" },
+  { model: "DeepSeek-R1", officialInputPrice: "0.004", inputPrice: "0.003", officialOutPrice: "0.016", outPrice: "0.012", lessRatio: "25" },
 ]);
+
 const activeTag = ref("all");
-const spanList = [
-  {
-    name: "模型列表",
-    path: "",
-  },
-  {
-    name: "价格",
-    path: "",
-  },
-  {
-    name: "接入文档",
-    path: "",
-  },
-  {
-    name: "常见问题",
-    path: "",
-  },
-];
 const dataItem = ref([
-  {
-    title: "今日 API 调用量",
-    number: "1,234,567",
-    key: "apiNum",
-  },
-  {
-    title: "在线模型数量",
-    number: "8",
-    key: "modelNum",
-  },
-  {
-    title: "30可调用率",
-    number: "99.97%",
-    key: "callRate",
-  },
-  {
-    title: "平均响应延迟",
-    number: "<180ms",
-    key: "satisfaction",
-  },
+  { title: "今日 API 调用量", number: "1,234,567", key: "apiNum" },
+  { title: "支持接口类型", number: "文本 / 图片 / 视频", key: "modelNum" },
+  { title: "30日可用率", number: "99.97%", key: "callRate" },
+  { title: "平均响应延迟", number: "<180ms", key: "satisfaction" },
 ]);
+
 const cardItems = [
   {
     icon: fileCheck,
@@ -361,18 +296,18 @@ const cardItems = [
   {
     icon: network,
     title: "企业级稳定性",
-    content: "多节点负载均衡 + 自动故障转移，99.97% SLA 保障。官方接口稳定性远超逆向方案，不会因为官方反制而突然失效。 ",
+    content: "多节点负载均衡 + 自动故障转移，99.97% SLA 保障。官方接口稳定性远超逆向方案，不会因为官方反制而突然失效。",
     fotterData: "SLA 99.97%",
   },
   {
     icon: ticket,
-    title: "官方折扣 直接让利 ",
-    content: "通过官方批量采购获取折扣，折扣直接让利给用户，不赚价差套利，价格透明可查，可与官方定价直接对比。 ",
+    title: "官方折扣 直接让利",
+    content: "通过官方批量采购获取折扣，折扣直接让利给用户，不赚价差套利，价格透明可查，可与官方定价直接对比。",
     fotterData: "最高节省 40%",
   },
   {
     icon: routeSvg,
-    title: "零改造成本接入4",
+    title: "零改造成本接入",
     content: "完全兼容 OpenAI SDK 接口规范，只需替换 base_url 和 API Key，现有代码无需任何改动，接入时间不超过5分钟。",
     fotterData: "兼容 OpenAI SDK",
   },
@@ -385,220 +320,159 @@ const cardItems = [
   {
     icon: circuitBoard,
     title: "完善的用量管理",
-    content: "实时用量统计、费用明细、子账号管理、用量限额，企业团队可精细化管控每个项目、每个成员的 API 消耗。",
-    fotterData: "企业多账号",
+    content: "实时用量统计、费用明细、密钥管理、用量限额，企业团队可精细化管控每个项目、每个成员的 API 消耗。",
+    fotterData: "精细化管理",
   },
 ];
+
 const modelTabList = ref([
-  {
-    label: "全部",
-    value: "all",
-  },
-  {
-    label: "OpenAi",
-    value: "openai",
-  },
-  {
-    label: "Anthropic",
-    value: "Anthropic",
-  },
-  {
-    label: "Google",
-    value: "google",
-  },
-  {
-    label: "国内模型",
-    value: "china",
-  },
+  { label: "全部", value: "all" },
+  { label: "OpenAI", value: "openai" },
+  { label: "Anthropic", value: "anthropic" },
+  { label: "Google", value: "google" },
+  { label: "国产模型", value: "china" },
 ]);
+
 const modelList = ref([
-  {
-    name: "GPT-4o mini",
-    tags: ["2M超长上下文"],
-    originalPrice: "0.028",
-    discountPrice: "0.01",
-  },
-  {
-    name: "GPT-4o mini",
-    tags: ["2M超长上下文"],
-    originalPrice: "0.028",
-    discountPrice: "0.01",
-  },
-  {
-    name: "GPT-4o mini",
-    tags: ["2M超长上下文"],
-    originalPrice: "0.028",
-    discountPrice: "0.01",
-  },
-  {
-    name: "GPT-4o mini",
-    tags: ["2M超长上下文"],
-    originalPrice: "0.028",
-    discountPrice: "0.01",
-  },
-  {
-    name: "GPT-4o mini",
-    tags: ["2M超长上下文"],
-    originalPrice: "0.028",
-    discountPrice: "0.01",
-  },
-  {
-    name: "GPT-4o mini",
-    tags: ["2M超长上下文"],
-    originalPrice: "0.028",
-    discountPrice: "0.01",
-  },
-  {
-    name: "GPT-4o mini",
-    tags: ["2M超长上下文"],
-    originalPrice: "0.028",
-    discountPrice: "0.01",
-  },
-  {
-    name: "GPT-4o mini",
-    tags: ["2M超长上下文"],
-    originalPrice: "0.028",
-    discountPrice: "0.01",
-  },
+  { category: "openai", name: "GPT-4o", tags: ["多模态", "高可靠"], originalPrice: "¥1.00", discountPrice: "¥0.65" },
+  { category: "openai", name: "GPT-4o mini", tags: ["高性价比", "低延迟"], originalPrice: "¥0.28", discountPrice: "¥0.18" },
+  { category: "anthropic", name: "Claude 3.7 Sonnet", tags: ["代码强项", "长上下文"], originalPrice: "¥1.20", discountPrice: "¥0.80" },
+  { category: "google", name: "Gemini 2.5 Pro", tags: ["超长上下文", "推理"], originalPrice: "¥1.00", discountPrice: "¥0.68" },
+  { category: "china", name: "DeepSeek-R1", tags: ["深度推理", "中文优化"], originalPrice: "¥0.40", discountPrice: "¥0.30" },
+  { category: "china", name: "Qwen-Max", tags: ["中文理解", "稳定输出"], originalPrice: "¥0.50", discountPrice: "¥0.36" },
+  { category: "openai", name: "图片生成接口", tags: ["异步/同步", "原图返回"], originalPrice: "¥0.50", discountPrice: "¥0.35" },
+  { category: "china", name: "视频生成接口", tags: ["异步任务", "状态查询"], originalPrice: "¥2.00", discountPrice: "¥1.40" },
 ]);
+
+const filteredModels = computed(() =>
+  activeTag.value === "all" ? modelList.value : modelList.value.filter((item) => item.category === activeTag.value),
+);
+
 const dataInfoList = [
-  {
-    info: "99.7%",
-    title: "30日可用率",
-    content: "官方接口稳定性保证",
-  },
-  {
-    info: "<180ms",
-    title: "平均响应延迟",
-    content: "国内多节点智能路由",
-  },
-  {
-    info: "180天+",
-    title: "连续稳定运行",
-    content: "零计划外中断",
-  },
-  {
-    info: "5000+",
-    title: "企业与开发者用户",
-    content: "覆盖 AI 应用、科研、MCN",
-  },
+  { info: "99.97%", title: "30日可用率", content: "官方接口稳定性保证" },
+  { info: "<180ms", title: "平均响应延迟", content: "多节点智能路由" },
+  { info: "180天+", title: "连续稳定运行", content: "高可用架构保障" },
+  { info: "5000+", title: "企业与开发者用户", content: "覆盖 AI 应用、科研、内容创作" },
 ];
+
 const itemUseList = computed(() => [
   {
     icon: "A",
-    title: "AI应用开发者",
-    desc: "专注产品功能开发，API 稳定性和合规性交给我们。官方渠道不会因为反制措施突然失效，让你的产品持续稳定运行",
+    title: "AI 应用开发者",
+    desc: "专注产品功能开发，API 稳定性和合规性交给我们。官方渠道不会因为风控限制突然失效，让你的产品持续稳定运行。",
     tag: "稳定可靠 · 合规接入 · 多模型切换",
   },
   {
     icon: "B",
     title: "企业内部系统",
-    desc: "满足企业合规采购要求，统一管控各业务线 API 用量，子账号权限隔离，费用明细清晰，轻松应对财务审计",
-    tag: "合规采购 · 子账号管理 · 用量限额",
+    desc: "满足企业合规采购要求，统一管控各业务线 API 用量，多密钥权限隔离，费用明细清晰，轻松应对财务审计。",
+    tag: "合规采购 · 密钥管理 · 用量统计",
   },
   {
     icon: "C",
     title: "AI 内容创作平台",
-    desc: `${systemConfig.systemName} 生态用户首选，AI 短剧生产工作流无缝接入，批量调用高并发无压力，配合内容生产线大幅降低制作成本`,
-    tag: "高并发 · 批量调用 · 成本可控",
+    desc: `${systemConfig.systemName} 生态支持文本、图片与视频生成工作流无缝接入，异步任务支持状态查询，大幅降低接入成本。`,
+    tag: "多模态生成 · 异步任务 · 成本可控",
   },
   {
-    icon: "C",
+    icon: "D",
     title: "科研与实验室",
-    desc: "按需取用，无最低消费门槛，支持多种模型灵活切换对比。研究人员可以专注实验设计，不被 API 管理问题分心",
+    desc: "按需取用，无最低消费门槛，支持多种模型灵活切换对比。研究人员可以专注实验设计，不被 API 管理问题分心。",
     tag: "按量付费 · 灵活切换 · 无门槛",
   },
 ]);
+
 const quesList = ref([
   {
     ques: "和直接购买官方 API 有什么区别？",
-    answer:
-      "我们通过官方批量采购获取折扣，折扣直接让利给用户，价格低于官方零售价 30-40%。同时我们提供国内优化的访问节点、统一的账号管理和用量监控，省去你直接对接多家官方的麻烦。",
+    answer: "我们通过官方批量采购获取折扣并直接让利给用户，同时提供统一的密钥管理、多模型路由、图片/视频异步任务追踪与用量统计，省去分别对接多家上游的麻烦。",
   },
   {
     ques: "会有封号风险吗？",
-    answer:
-      "不会。我们只做官方渠道转发，不使用任何逆向工程、账号共享或非授权接口。官方没有任何理由封禁合规的批量采购用户，这也是我们与市面上大多数中转服务最核心的区别。",
+    answer: "不会。我们只做官方渠道与授权供应商转发，不使用任何逆向工程或非授权接口，确保业务稳定可用。",
   },
   {
     ques: "我的请求内容会被存储吗？",
-    answer: "不会。所有 API 请求仅做转发，不记录、不存储任何请求内容和响应数据。我们只记录调用次数、Token 用量等计费相关的统计信息，不涉及具体内容。",
+    answer: "不会。转发请求仅用于路由与状态追踪，只记录计费和运维所需的基础元数据，保障数据隐私。",
   },
   {
     ques: "支持哪些充值方式？余额会过期吗？",
-    answer: "支持微信支付、支付宝、银行卡转账。余额永久有效，不设有效期，不强制最低充值额度，按实际用量扣费，用多少充多少。",
+    answer: "支持平台配置的在线充值与积分包充值，按实际用量扣费，用多少充多少。",
   },
   {
-    ques: "如果官方 API 出现故障怎么办？",
-    answer:
-      "我们会实时监控各模型服务状态，官方出现故障时第一时间在状态页更新，并通过邮件/微信通知已订阅的用户。对于支持多区域的模型，会自动切换到可用区域，尽量降低故障影响。",
+    ques: "图片和视频等异步任务如何查询结果？",
+    answer: "提交图片或视频生成任务后，可通过控制台操作日志或携带 API Key 调用 /v1/tasks/:taskId 接口查询任务状态与最终媒体链接。",
   },
   {
-    ques: "出了问题怎么联系你们？",
-    answer: "提供微信技术支持群（工作日实时响应）、邮件支持（24小时内回复）。企业客户可申请专属客户经理，提供优先响应通道。",
+    ques: "如何获取接入指南？",
+    answer: "点击页面上的「接入文档」即可查阅完整接口说明；登录后可在控制台「管理Key」页面直接复制 API Base URL 和密钥。",
   },
 ]);
-const footerInfoList = [
-  {
-    title: "OFFICIAL SITE",
-    list: ["IQUNIX.store", "IQUNIX.com"],
-  },
-  {
-    title: "INFO",
-    list: ["User Guide & Software", "IQUNIX Dealers", "Join Discord", "About Us", "Contact", "FAQs"],
-  },
-  {
-    title: "POLICY",
-    list: ["Warranty Policy", "Refund Policy", "Shipping Policy", "Privacy Policy", "Terms of Service"],
-  },
-];
 
-function gotoLogin() {
-  router.push("/login");
+function gotoStart() {
+  if (isLoggedIn.value) {
+    router.push("/console/preview");
+  } else {
+    router.push({ path: "/login", query: { tab: "register" } });
+  }
 }
+
+function gotoModels() {
+  if (isLoggedIn.value) {
+    router.push("/console/modelList");
+  } else {
+    router.push("/login");
+  }
+}
+
 function openDocs() {
   window.open(systemConfig.docsUrl, "_blank", "noopener,noreferrer");
+}
+
+function scrollToSection(sectionId: string) {
+  document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
 }
 </script>
 
 <style lang="scss" scoped>
 .home {
-  overflow: hidden;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
   background-color: #e6f1ff;
   width: 100%;
-  height: 100%;
+
+  .custom-home-main {
+    flex: 1;
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 32px 24px 56px;
+
+    .custom-home-card {
+      background: #ffffff;
+      border-radius: 20px;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      padding: 32px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+  }
+
   .pagePadding {
     padding: 0 15vw;
-  }
-  .tabber {
-    height: 60px;
-    padding: 0 10px;
-    .logoBox {
-      gap: 8px;
-      font-weight: 600;
-      img {
-        width: 40px;
-        height: 40px;
-        object-fit: contain;
-      }
-    }
-    .modelTab {
-      width: 25%;
-    }
-    .btnBox {
-      gap: 10px;
-    }
   }
   .main {
     .introDuction {
       text-align: center;
-      margin: 10rem;
+      margin: 6rem 0;
       p {
         font-size: 1.5rem;
         font-weight: 200;
       }
-      h2 {
-        font-size: 2.5rem;
+      h1 {
+        font-size: 3rem;
+        margin: 1.5rem 0 1rem;
       }
       .head {
         background-color: rgba($color: #000000, $alpha: 0.05);
@@ -609,6 +483,7 @@ function openDocs() {
       }
       .btnBox {
         gap: 10px;
+        margin-top: 2rem;
       }
     }
     .dataBox {
@@ -633,8 +508,6 @@ function openDocs() {
         grid-template-columns: repeat(3, 1fr);
         gap: 10px;
         box-sizing: border-box;
-        .headIcon {
-        }
         .itemCard {
           background-color: #fff;
           border-radius: 1.5rem;
@@ -687,6 +560,7 @@ function openDocs() {
           background-color: rgba(245, 246, 249, 1);
           border-radius: 40px;
           padding: 8px 16px;
+          cursor: pointer;
           transition: all 0.3s;
         }
         .active {
@@ -715,13 +589,13 @@ function openDocs() {
                 background-color: #fff;
                 width: 40px;
                 height: 40px;
+                flex-shrink: 0;
               }
               .title {
                 font-weight: 400;
                 font-size: 1.125rem;
+                text-align: left;
               }
-            }
-            .itemTag {
             }
           }
           .priceBox {
@@ -781,7 +655,7 @@ function openDocs() {
     }
   }
   .accessBox {
-    margin-top: 10rem;
+    margin-top: 6rem;
     .accessSteps {
       margin-top: 3rem;
       gap: 40px;
@@ -793,7 +667,7 @@ function openDocs() {
           color: #adaeb2;
         }
         .stepDesc {
-          font-size: 1.5 rem;
+          font-size: 1.5rem;
           font-weight: 400;
           color: #000;
         }
@@ -814,16 +688,22 @@ function openDocs() {
       background-color: rgba(245, 246, 249, 1);
       border-radius: 1.5rem;
       padding: 20px;
+      overflow-x: auto;
       pre {
         font-family: "Source Code Pro", monospace;
         color: #333;
         line-height: 1.5;
+        margin: 0;
       }
     }
   }
   .priceTrend {
-    margin: 10rem 0;
+    margin: 8rem 0;
     .hrefClick {
+      background: transparent;
+      border: none;
+      padding: 0;
+      font: inherit;
       color: #3cb84e;
       cursor: pointer;
       text-decoration: underline;
@@ -831,14 +711,12 @@ function openDocs() {
         color: #44cf59;
       }
     }
-    .head {
-    }
     .priceBody {
       margin: 3rem 0;
     }
   }
   .whoUseBox {
-    margin: 10rem 0;
+    margin: 8rem 0;
     .useBody {
       margin-top: 3rem;
       display: grid;
@@ -860,8 +738,6 @@ function openDocs() {
           color: #414a53;
           margin-top: 0.5rem;
         }
-        .icon {
-        }
         .tag {
           color: #3cb84e;
           font-size: 0.875rem;
@@ -871,8 +747,8 @@ function openDocs() {
   }
   .faqBox {
     background-color: #fff;
-    padding-top: 8rem;
-    padding-bottom: 8rem;
+    padding-top: 6rem;
+    padding-bottom: 6rem;
     .faqTit {
       font-weight: 400;
       font-size: 2.5rem;
@@ -896,16 +772,13 @@ function openDocs() {
       .faqItem {
         .ques {
           font-family: PingFang SC;
-          font-weight: 400;
-          font-style: Bold;
+          font-weight: 600;
           font-size: 1.125rem;
-          line-height: 100%;
+          line-height: 1.4;
         }
         .answer {
           margin-top: 1rem;
-          font-family: Alibaba PuHuiTi;
           font-weight: 400;
-          font-style: Light;
           font-size: 0.875rem;
           line-height: 22px;
           color: #1f1f33;
@@ -913,14 +786,14 @@ function openDocs() {
       }
     }
   }
-  .blackBox {
+  .ctaBanner {
     background-color: #000;
     padding: 0 3rem;
 
     .footerInfo {
       color: #fff !important;
       border-bottom: 1px solid #ffffff1a;
-      padding: 8rem 0;
+      padding: 6rem 0;
       .headTitle,
       .headDesc {
         color: #fff !important;
@@ -929,109 +802,16 @@ function openDocs() {
         text-align: center;
         display: flex;
         justify-content: center;
-        gap: 5px;
+        gap: 12px;
         margin-top: 2rem;
       }
-    }
-    .footerLogo {
-      color: #fff;
-      border-bottom: 1px solid #ffffff1a;
-      padding: 3rem 0;
-      .logoInfo {
-        align-self: flex-start;
-        gap: 10px;
-        .footLogoImage {
-          width: 2rem;
-          height: 2rem;
-          object-fit: contain;
-        }
-        span {
-          margin-left: 12px;
-          color: #fff;
-        }
-        .desc {
-          font-family: Plus Jakarta Sans;
-          font-weight: 400;
-          font-style: Regular;
-          font-size: 11px;
-          leading-trim: NONE;
-          line-height: 160%;
-          letter-spacing: -1.5%;
-          color: #ffffff80;
-          text-wrap: wrap;
-          width: 300px;
-        }
-      }
-      .ulInfo {
-        gap: 8rem;
-        .infoText {
-          gap: 10px;
-          align-self: start;
-          .title {
-            font-family: Plus Jakarta Sans;
-            font-weight: 500;
-            font-style: Medium;
-            font-size: 1rem;
-            line-height: 120%;
-          }
-          .desc {
-            font-family: Plus Jakarta Sans;
-            font-weight: 400;
-            font-style: Regular;
-            font-size: 0.75rem;
-            leading-trim: NONE;
-            line-height: 160%;
-            letter-spacing: -1.5%;
-            color: #ffffff80;
-          }
-        }
-      }
-    }
-    .footerMain {
-      position: relative;
-      height: 60px;
-      overflow: visible;
-      clip-path: inset(-200px 0 0 0);
-      &::before {
-        content: "";
-        position: absolute;
-        left: 50%;
-        top: 50%;
-        transform: translate(-50%, -50%);
-        width: 900px;
-        height: 200px;
-        background: radial-gradient(ellipse at center, rgba(0, 13, 255, 0.75) 0%, rgba(0, 13, 255, 0.3) 40%, rgba(0, 13, 255, 0) 75%);
-        pointer-events: none;
-        border-radius: 50%;
-        filter: blur(60px);
-      }
-      span {
-        font-family: Plus Jakarta Sans;
-        font-weight: 400;
-        font-style: Regular;
-        font-size: 11px;
-        leading-trim: NONE;
-        line-height: 160%;
-        letter-spacing: -1.5%;
-        color: #ffffff80;
-        position: absolute;
-        left: 0;
-        top: 50%;
-        transform: translateY(-50%);
-      }
-      a {
-        color: #ffffff80;
-        z-index: 99999;
-        font-family: Plus Jakarta Sans;
-        font-weight: 400;
-        font-style: Regular;
-        font-size: 11px;
-        leading-trim: NONE;
-        line-height: 160%;
-        letter-spacing: -1.5%;
-        cursor: pointer;
+      .cta-outline-btn {
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.5);
+        background: transparent;
+
         &:hover {
-          color: #fff !important;
+          background: rgba(255, 255, 255, 0.12);
         }
       }
     }
@@ -1055,5 +835,39 @@ function openDocs() {
   width: 10rem !important;
   height: 3.25rem !important;
   border-radius: 2rem !important;
+}
+
+@media (max-width: 1024px) {
+  .home {
+    .pagePadding {
+      padding: 0 24px;
+    }
+    .main .dataBox .cardInfo,
+    .backWhite .modelList .allModels,
+    .backWhite .dataInfo .infoGrid,
+    .whoUseBox .useBody,
+    .faqBox .faqGrid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .home {
+    .custom-home-main {
+      padding: 20px 14px 36px;
+
+      .custom-home-card {
+        padding: 20px;
+      }
+    }
+    .main .dataBox .cardInfo,
+    .backWhite .modelList .allModels,
+    .backWhite .dataInfo .infoGrid,
+    .whoUseBox .useBody,
+    .faqBox .faqGrid {
+      grid-template-columns: 1fr;
+    }
+  }
 }
 </style>

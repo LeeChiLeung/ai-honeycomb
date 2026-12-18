@@ -12,7 +12,11 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: "/",
-    redirect: "/login",
+    component: () => import("@/pages/home.vue"),
+  },
+  {
+    path: "/about",
+    component: () => import("@/pages/about.vue"),
   },
   {
     path: "/login",
@@ -66,10 +70,12 @@ const router = createRouter({
   history: createWebHistory(),
   routes,
 });
+const publicPaths = new Set(["/", "/login", "/about"]);
+
 router.beforeEach((to, from, next) => {
   const { token, userInfo } = user();
-  // 未登录直接跳转至登录页
-  if ((!token || !userInfo) && to.path !== "/login" && to.path !== "/") return next("/login");
+  // 未登录仅允许访问公开页面
+  if ((!token || !userInfo) && !publicPaths.has(to.path)) return next("/login");
   next();
 });
 export default router;

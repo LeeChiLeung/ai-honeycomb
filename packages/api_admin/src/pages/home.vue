@@ -30,12 +30,15 @@
           </template>
         </t-menu>
       </t-aside>
-      <t-layout>
+      <t-layout class="content-layout">
         <t-content>
           <div class="view">
             <router-view />
           </div>
         </t-content>
+        <t-footer class="admin-footer">
+          <span>{{ systemConfig.footerText }}</span>
+        </t-footer>
       </t-layout>
     </t-layout>
   </t-layout>
@@ -102,10 +105,29 @@ const btnList = computed(() => {
     }
   }
 
+  .content-layout {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
   :deep(.t-layout__content) {
     flex: 1;
+    min-height: 0;
     overflow: hidden;
     position: relative;
+  }
+
+  .admin-footer {
+    flex-shrink: 0;
+    padding: 10px 16px;
+    font-size: 12px;
+    color: var(--td-text-color-placeholder);
+    text-align: center;
+    border-top: 1px solid var(--td-component-stroke);
+    background: var(--td-bg-color-container);
+    white-space: pre-line;
+    word-break: break-word;
   }
 
   .view {

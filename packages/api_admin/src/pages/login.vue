@@ -37,7 +37,7 @@
           <t-button theme="primary" type="submit" block size="large">登录</t-button>
         </t-form-item>
       </t-form>
-      <p class="loginCopyright">© {{ new Date().getFullYear() }} {{ systemConfig.systemName }}. All Rights Reserved</p>
+      <p class="loginCopyright">{{ systemConfig.footerText }}</p>
     </div>
     <div class="loginRight"></div>
   </div>
@@ -191,9 +191,13 @@ async function onSubmit({ validateResult }: SubmitContext) {
       position: absolute;
       bottom: 32px;
       left: 80px;
+      right: 80px;
       color: var(--td-text-color-placeholder);
       font-size: 12px;
       margin: 0;
+      white-space: pre-line;
+      word-break: break-word;
+      line-height: 1.5;
     }
   }
 

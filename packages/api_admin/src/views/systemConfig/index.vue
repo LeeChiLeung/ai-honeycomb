@@ -88,34 +88,73 @@
             </div>
             <div class="content-grid">
               <t-form-item label="页脚" name="footer">
-                <div class="field">
-                  <t-textarea v-model="draft.footer" :maxlength="2000" :autosize="{ minRows: 2, maxRows: 5 }" placeholder="© 云享API 版权所有" />
-                  <p class="field-help">显示在页面底部的版权及页脚文字。</p>
-                </div>
+                <ContentConfigField
+                  v-model="draft.footer"
+                  field-key="footer"
+                  label="页脚"
+                  format="plain"
+                  :maxlength="2000"
+                  :autosize="{ minRows: 2, maxRows: 5 }"
+                  placeholder="© 云享API 版权所有"
+                  help="显示在页面底部的纯文本版权及页脚文字。"
+                  empty-preview-text="留空时将显示默认版权（© 年份 系统名称）"
+                  :system-name="draft.systemName"
+                />
               </t-form-item>
               <t-form-item label="关于我们" name="about">
-                <div class="field">
-                  <t-textarea v-model="draft.about" :maxlength="100000" :autosize="{ minRows: 3, maxRows: 8 }" placeholder="介绍站点或填写外部页面 URL" />
-                  <p class="field-help">支持 HTML 或外部页面 URL。</p>
-                </div>
+                <ContentConfigField
+                  v-model="draft.about"
+                  field-key="about"
+                  label="关于我们"
+                  format="html"
+                  allow-external-url
+                  :maxlength="100000"
+                  :autosize="{ minRows: 3, maxRows: 8 }"
+                  placeholder="介绍站点或填写外部页面 URL"
+                  help="支持安全 HTML 或外部 HTTP(S) 页面 URL。"
+                  empty-preview-text="留空时「关于我们」页面将显示默认空状态"
+                />
               </t-form-item>
               <t-form-item label="首页内容" name="homeContent">
-                <div class="field">
-                  <t-textarea v-model="draft.homeContent" :maxlength="100000" :autosize="{ minRows: 3, maxRows: 8 }" placeholder="欢迎使用云享API服务" />
-                  <p class="field-help">首页展示内容，支持 Markdown。</p>
-                </div>
+                <ContentConfigField
+                  v-model="draft.homeContent"
+                  field-key="homeContent"
+                  label="首页内容"
+                  format="markdown"
+                  :maxlength="100000"
+                  :autosize="{ minRows: 3, maxRows: 8 }"
+                  placeholder="欢迎使用云享API服务"
+                  help="首页展示内容，支持 Markdown；留空时展示默认首页。"
+                  empty-preview-text="留空时前台首页将展示默认官方介绍页"
+                />
               </t-form-item>
               <t-form-item label="用户协议" name="userAgreement">
-                <div class="field">
-                  <t-textarea v-model="draft.userAgreement" :maxlength="100000" :autosize="{ minRows: 3, maxRows: 8 }" placeholder="输入 Markdown、HTML 或用户协议 URL" />
-                  <p class="field-help">留空时关闭用户协议要求。</p>
-                </div>
+                <ContentConfigField
+                  v-model="draft.userAgreement"
+                  field-key="userAgreement"
+                  label="用户协议"
+                  format="markdown"
+                  allow-external-url
+                  :maxlength="100000"
+                  :autosize="{ minRows: 3, maxRows: 8 }"
+                  placeholder="输入 Markdown、HTML 或用户协议 URL"
+                  help="留空时关闭用户协议要求。"
+                  empty-preview-text="留空时隐藏用户协议入口并关闭注册勾选要求"
+                />
               </t-form-item>
               <t-form-item label="隐私政策" name="privacyPolicy">
-                <div class="field">
-                  <t-textarea v-model="draft.privacyPolicy" :maxlength="100000" :autosize="{ minRows: 3, maxRows: 8 }" placeholder="输入 Markdown、HTML 或隐私政策 URL" />
-                  <p class="field-help">留空时隐藏隐私政策入口。</p>
-                </div>
+                <ContentConfigField
+                  v-model="draft.privacyPolicy"
+                  field-key="privacyPolicy"
+                  label="隐私政策"
+                  format="markdown"
+                  allow-external-url
+                  :maxlength="100000"
+                  :autosize="{ minRows: 3, maxRows: 8 }"
+                  placeholder="输入 Markdown、HTML 或隐私政策 URL"
+                  help="留空时隐藏隐私政策入口。"
+                  empty-preview-text="留空时隐藏隐私政策入口"
+                />
               </t-form-item>
             </div>
           </section>
@@ -131,6 +170,7 @@ import { computed, onMounted, ref, watch } from "vue";
 import { MessagePlugin } from "tdesign-vue-next";
 import request from "@/utils/axios";
 import ImageConfigField from "./components/ImageConfigField.vue";
+import ContentConfigField from "./components/ContentConfigField.vue";
 import type { SystemConfig } from "../../../../../shared/systemConfig.types";
 import useSystemConfigStore from "@/stores/systemConfig";
 

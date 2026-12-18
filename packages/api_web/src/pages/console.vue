@@ -53,6 +53,7 @@
       <div class="view">
         <router-view />
       </div>
+      <SiteFooter variant="compact" />
       <notice v-model="noticeVisible" v-model:today-no-more="noticeTodayNoMore" :notices="noticeList" @close="handleNoticeClose" />
       <userDialog v-model="userDialogVisible" />
     </div>
@@ -107,6 +108,7 @@ import help from "@/assets/menu/circle-alert.svg";
 import keyIcon from "@/assets/menu/key.svg";
 import documentIcon from "@/assets/menu/document.svg";
 import notice from "@/pages/notice.vue";
+import SiteFooter from "@/components/SiteFooter.vue";
 import userDialog from "@/views/user/index.vue";
 import axios from "@/utils/axios";
 import userstore from "@/stores/user";
@@ -458,9 +460,12 @@ onMounted(() => {
     flex: 1;
     min-width: 0;
     height: 100vh;
+    display: flex;
+    flex-direction: column;
 
     .view {
-      height: 100%;
+      flex: 1;
+      min-height: 0;
       overflow: hidden;
     }
   }

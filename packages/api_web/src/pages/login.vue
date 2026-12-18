@@ -112,7 +112,14 @@
           <t-button theme="primary" type="submit" block size="large">注册</t-button>
         </t-form-item>
       </t-form>
-      <p class="loginCopyright">© {{ new Date().getFullYear() }} {{ systemConfig.systemName }}. All Rights Reserved</p>
+      <div class="loginFooter">
+        <div class="loginLinks">
+          <router-link to="/">返回首页</router-link>
+          <router-link to="/about">关于我们</router-link>
+          <a :href="systemConfig.docsUrl" target="_blank" rel="noopener noreferrer">接入文档</a>
+        </div>
+        <p class="loginCopyright">{{ systemConfig.footerText }}</p>
+      </div>
     </div>
     <div class="loginRight"></div>
 
@@ -158,7 +165,8 @@
 
 <script setup lang="ts">
 import axios from "@/utils/axios";
-import { ref, reactive, onMounted, nextTick } from "vue";
+import { ref, reactive, onMounted, nextTick, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { useSms } from "@/utils/useSms";
 import type { FormRules, SubmitContext, FormInstanceFunctions } from "tdesign-vue-next";
 import { MessagePlugin } from "tdesign-vue-next";
@@ -166,7 +174,14 @@ import userstore from "@/stores/user";
 import useSystemConfigStore from "@/stores/systemConfig";
 const { token, userInfo } = storeToRefs(userstore());
 const systemConfig = useSystemConfigStore();
-const activeTab = ref<"login" | "register">("login");
+const route = useRoute();
+const activeTab = ref<"login" | "register">(route.query.tab === "register" ? "register" : "login");
+watch(
+  () => route.query.tab,
+  (tab) => {
+    if (tab === "register" || tab === "login") activeTab.value = tab;
+  },
+);
 const formData = reactive({
   account: localStorage.getItem("savedAccount") ?? "",
   password: localStorage.getItem("savedPassword") ?? "",
@@ -401,8 +416,8 @@ function onForgotSubmit({ validateResult }: SubmitContext) {
     flex: 0 0 480px;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    padding: 0 80px;
+    justify-content: flex-start;
+    padding: 48px 80px 24px;
     overflow-y: auto;
     scrollbar-gutter: stable;
 
@@ -429,7 +444,7 @@ function onForgotSubmit({ validateResult }: SubmitContext) {
 
     .loginForm {
       width: 100%;
-      height: 420px;
+      min-height: 380px;
 
       :deep(.t-form__item) {
         margin-bottom: 24px;
@@ -541,13 +556,38 @@ function onForgotSubmit({ validateResult }: SubmitContext) {
       }
     }
 
+    .loginFooter {
+      margin-top: auto;
+      padding-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .loginLinks {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12px;
+
+      a {
+        color: var(--td-text-color-secondary);
+        text-decoration: none;
+
+        &:hover {
+          color: var(--td-text-color-primary);
+        }
+      }
+    }
+
     .loginCopyright {
-      position: absolute;
-      bottom: 32px;
-      left: 80px;
       color: var(--td-text-color-placeholder);
       font-size: 12px;
       margin: 0;
+      white-space: pre-line;
+      word-break: break-word;
+      line-height: 1.5;
     }
   }
 

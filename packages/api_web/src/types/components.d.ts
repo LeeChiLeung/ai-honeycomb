@@ -12,8 +12,11 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    PublicNavbar: typeof import('./../components/PublicNavbar.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    SafeContentPreview: typeof import('./../components/SafeContentPreview.vue')['default']
+    SiteFooter: typeof import('./../components/SiteFooter.vue')['default']
     TButton: typeof import('tdesign-vue-next')['Button']
     TCheckbox: typeof import('tdesign-vue-next')['Checkbox']
     TComment: typeof import('tdesign-vue-next')['Comment']
@@ -43,8 +46,11 @@ declare module 'vue' {
 
 // For TSX support
 declare global {
+  const PublicNavbar: typeof import('./../components/PublicNavbar.vue')['default']
   const RouterLink: typeof import('vue-router')['RouterLink']
   const RouterView: typeof import('vue-router')['RouterView']
+  const SafeContentPreview: typeof import('./../components/SafeContentPreview.vue')['default']
+  const SiteFooter: typeof import('./../components/SiteFooter.vue')['default']
   const TButton: typeof import('tdesign-vue-next')['Button']
   const TCheckbox: typeof import('tdesign-vue-next')['Checkbox']
   const TComment: typeof import('tdesign-vue-next')['Comment']

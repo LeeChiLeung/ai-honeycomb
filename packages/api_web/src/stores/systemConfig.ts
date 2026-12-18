@@ -3,6 +3,7 @@ import { computed, shallowRef } from "vue";
 import { defaultSystemConfig, normalizeSystemConfig } from "../../../../shared/systemConfigDefaults";
 import { applyDocumentBranding, brandImageUrl, fallbackBrandImage, fetchPublicSystemConfig } from "../../../../shared/browserBranding";
 import { getApiBaseUrl } from "../../../../shared/serviceAddresses";
+import { formatFooterText } from "../../../../shared/contentSecurity";
 
 export default defineStore("systemConfig", () => {
   const config = shallowRef({ ...defaultSystemConfig });
@@ -11,6 +12,9 @@ export default defineStore("systemConfig", () => {
   const faviconUrl = computed(() => brandImageUrl(config.value.faviconUrl));
   const apiBaseUrl = computed(() => getApiBaseUrl(config.value.serverUrl, new URL(import.meta.env.VITE_BASE_URL || "/", window.location.origin).href));
   const docsUrl = computed(() => config.value.docsUrl.trim() || "https://s.apifox.cn/d4e4c521-ca1e-4bdd-bc75-d004a5c83249");
+  const footerText = computed(() => formatFooterText(config.value.footer, systemName.value));
+  const homeContent = computed(() => config.value.homeContent.trim());
+  const aboutContent = computed(() => config.value.about.trim());
   let version = 0;
 
   function applyConfig(value: unknown) {
@@ -30,5 +34,18 @@ export default defineStore("systemConfig", () => {
     }
   }
 
-  return { config, systemName, logoUrl, faviconUrl, apiBaseUrl, docsUrl, applyConfig, loadConfig, fallbackBrandImage };
+  return {
+    config,
+    systemName,
+    logoUrl,
+    faviconUrl,
+    apiBaseUrl,
+    docsUrl,
+    footerText,
+    homeContent,
+    aboutContent,
+    applyConfig,
+    loadConfig,
+    fallbackBrandImage,
+  };
 });
