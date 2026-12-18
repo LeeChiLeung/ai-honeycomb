@@ -4,8 +4,8 @@
       <t-head-menu>
         <template #logo>
           <div class="logoBox c">
-            <img slot="logo" width="40" class="logo" src="@/assets/logo.svg" alt="logo" />
-            <span class="title">API Admin</span>
+            <img slot="logo" width="40" class="logo" :src="systemConfig.logoUrl" :alt="systemConfig.systemName + ' Logo'" @error="systemConfig.fallbackBrandImage" />
+            <span class="title" :title="systemConfig.systemName">{{ systemConfig.systemName }}</span>
           </div>
         </template>
         <template #operations>
@@ -45,11 +45,13 @@
 import { computed, ref } from "vue";
 import { useRouter, useRoute } from "vue-router";
 import useUserStore from "@/stores/user";
+import useSystemConfigStore from "@/stores/systemConfig";
 const collapsed = ref(false);
 
 const router = useRouter();
 const route = useRoute();
 const userStore = useUserStore();
+const systemConfig = useSystemConfigStore();
 
 const activeMenu = computed(() => route.path);
 
@@ -76,12 +78,19 @@ const btnList = computed(() => {
 .home {
   height: 100vh;
   .logoBox {
+    gap: 8px;
     .logo {
-      height: 100%;
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
     }
     .title {
       font-size: 24px;
       font-weight: 600;
+      max-width: 360px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
     }
   }
   .menu {

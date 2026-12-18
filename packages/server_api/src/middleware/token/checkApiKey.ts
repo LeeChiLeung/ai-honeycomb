@@ -35,7 +35,10 @@ export default async function checkApiKey(req: Request, res: Response, next: Nex
       if (isExpired) return res.status(401).send(tokenError("apiKey 已过期"))
     }
 
-    if (req.path !== "/v1/video/getVideoStatus" && req.path !== "/v1/image/getImageStatus") {
+    const path = req.path.toLowerCase().replace(/\/+$/, "");
+    const isTaskStatus = (req.method === "POST" && ["/v1/video/getvideostatus", "/v1/image/getimagestatus"].includes(path))
+      || (req.method === "GET" && /^\/v1\/(?:tasks|video\/generations)\/[^/]+$/.test(path));
+    if (!isTaskStatus) {
       if (keyData.totalPoints <= 0) return res.status(400).send(error(`余额不足，当前余额:${keyData.totalPoints}`))
       //判断额度是否
       if (keyData.quotaType == 1 && keyData.balance <= 0) {

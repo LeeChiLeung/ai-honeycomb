@@ -2,12 +2,10 @@
   <div class="console">
     <div class="menu fc jb ac" :class="{ shrink: shrink }">
       <div class="logoBox fc ac">
-        <t-button class="userBtn" variant="outline" shape="round" size="large">
-          <template #icon>
-            <i-application-menu theme="outline" />
-          </template>
-          <span v-if="!shrink" class="logoText">Toonflow</span>
-        </t-button>
+        <div class="brand-pill" :title="systemConfig.systemName">
+          <img class="brand-logo" :src="systemConfig.logoUrl" :alt="systemConfig.systemName + ' Logo'" @error="systemConfig.fallbackBrandImage" />
+          <span v-if="!shrink" class="logoText">{{ systemConfig.systemName }}</span>
+        </div>
       </div>
       <div class="btnBox fc ac c">
         <t-tooltip v-for="menu in btnList" :key="menu.path" :content="menu.name" placement="right" :show-arrow="true">
@@ -112,14 +110,16 @@ import notice from "@/pages/notice.vue";
 import userDialog from "@/views/user/index.vue";
 import axios from "@/utils/axios";
 import userstore from "@/stores/user";
+import useSystemConfigStore from "@/stores/systemConfig";
 const router = useRouter();
 const userStore = userstore();
+const systemConfig = useSystemConfigStore();
 const shrink = ref(false);
 const noticeVisible = ref(false);
 const noticeTodayNoMore = ref(false);
 const userDialogVisible = ref(false);
 
-const btnList: { name: string; icon: string; path: string; url?: string }[] = [
+const btnList: { name: string; icon: string; path: string }[] = [
   {
     name: "余额预览",
     icon: integral,
@@ -169,12 +169,11 @@ const btnList: { name: string; icon: string; path: string; url?: string }[] = [
     name: "在线文档",
     icon: documentIcon,
     path: "/console/document",
-    url: "https://s.apifox.cn/d4e4c521-ca1e-4bdd-bc75-d004a5c83249",
   },
 ];
 function handleMenuClick(menu: (typeof btnList)[number]) {
-  if (menu.url) {
-    window.open(menu.url, "_blank");
+  if (menu.path === "/console/document") {
+    window.open(systemConfig.docsUrl, "_blank", "noopener,noreferrer");
   } else {
     router.push(menu.path);
     getNotice();
@@ -353,22 +352,42 @@ onMounted(() => {
         padding: 0 !important;
         justify-content: center;
       }
+      .logoBox .brand-pill {
+        width: 40px;
+        padding: 0;
+        justify-content: center;
+      }
     }
 
     .logoBox {
       display: flex;
       justify-content: center;
       margin-bottom: 8px;
-      .userBtn {
+      .brand-pill {
+        display: flex;
+        align-items: center;
         width: 100%;
+        height: 40px;
+        min-width: 0;
+        gap: 6px;
+        padding: 0 10px;
+        border: 1px solid var(--td-component-border);
+        border-radius: 24px;
+        background: var(--td-bg-color-container);
         overflow: hidden;
+        .brand-logo {
+          flex: 0 0 24px;
+          width: 24px;
+          height: 24px;
+          object-fit: contain;
+        }
         .logoText {
+          min-width: 0;
           font-size: 15px;
           font-weight: 600;
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
-          margin-left: 5px;
         }
       }
     }

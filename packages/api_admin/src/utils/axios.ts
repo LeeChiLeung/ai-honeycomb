@@ -33,6 +33,7 @@ instance.interceptors.response.use(
       // });
     }
     const res = error.response;
+    if (!res) return Promise.reject(error);
     const status = res.status;
     if (status == 401) {
       MessagePlugin.error("验证信息错误，请重新登陆");

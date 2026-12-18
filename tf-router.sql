@@ -321,4 +321,15 @@ CREATE TABLE `t_vendor`  (
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
 
 
+-- ----------------------------
+-- Global system configuration (initialized by API startup)
+-- ----------------------------
+CREATE TABLE IF NOT EXISTS `t_systemConfig` (
+  `id` TINYINT UNSIGNED NOT NULL,
+  `config` JSON NOT NULL,
+  `updatedAt` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  CHECK (`id` = 1)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 SET FOREIGN_KEY_CHECKS = 1;

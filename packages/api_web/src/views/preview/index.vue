@@ -5,7 +5,7 @@
         <div class="previewHead jb ac">
           <div class="previewTitle">
             <div class="textA">余额概览</div>
-            <div class="textB">欢迎使用Toonflow中转平台</div>
+            <div class="textB">欢迎使用{{ systemConfig.systemName }}</div>
           </div>
           <!-- <div class="alertSettings">
             <t-button shape="round" @click="handleWariningSetting">
@@ -59,8 +59,10 @@ import totalConsumption from "@/assets/integral/database-backup.svg";
 import pointsWarning from "./components/pointsWarning.vue";
 import * as echarts from "echarts";
 import axios from "@/utils/axios";
+import useSystemConfigStore from "@/stores/systemConfig";
 import dayjs from "dayjs";
 import qrcodeImage from "@/assets/qrcode.png";
+const systemConfig = useSystemConfigStore();
 const integralOption = ref({
   totalPoints: 0,
   totalConsumption: 0,

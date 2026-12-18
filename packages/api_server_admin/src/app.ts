@@ -8,8 +8,11 @@ import express from "express";
 import loader from "@/loader";
 import { logger } from "@/core/logger";
 import buildRoute from "@/core";
+import knex from "@/utils/knex";
+import { initializeSystemConfig } from "../../../shared/systemConfig";
 
 if (process.env.NODE_ENV == "dev") await buildRoute();
+await initializeSystemConfig(knex);
 
 const app = express();
 

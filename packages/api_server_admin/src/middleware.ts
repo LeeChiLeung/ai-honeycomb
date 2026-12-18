@@ -12,7 +12,7 @@ export function beforeLoader(app: Express) {
   const authenticate = userToken(process.env.ADMIN_TOKEN_SECRET as string);
   app.use((req, res, next) => {
     const path = req.path.toLowerCase().replace(/\/+$/, "");
-    if ((req.method === "GET" && path === "/other/getcaptcha") || (req.method === "POST" && path === "/other/login")) {
+    if ((req.method === "GET" && ["/other/getcaptcha", "/other/getsystemconfig"].includes(path)) || (req.method === "POST" && path === "/other/login")) {
       return next();
     }
     return authenticate(req, res, next);

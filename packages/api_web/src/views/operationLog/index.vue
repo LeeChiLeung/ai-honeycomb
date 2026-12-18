@@ -36,6 +36,12 @@
           <t-table ref="tableRef" row-key="id" :columns="columns" :data="logsData" :select-on-row-click="true"
             :keyboardRowHover="false" hover max-height="600px" stripe :pagination="pagination" lazy-load
             table-layout="fixed" @page-change="handlePageChange">
+            <template #taskICode="{ row }">
+              <div>{{ row.taskICode }}</div>
+              <t-tooltip v-if="row.statusUrl" content="复制任务查询地址，调用时需携带 API Key" placement="top">
+                <t-button variant="text" size="small" @click.stop="copyTaskUrl(row.statusUrl)">复制查询地址</t-button>
+              </t-tooltip>
+            </template>
             <template #creationTime="{ row }">
               <span v-if="row.creationTime">{{ dayjs(row.creationTime).format("YYYY-MM-DD HH:mm:ss") }}</span>
             </template>
@@ -74,9 +80,13 @@ import { ref } from "vue";
 import dayjs from "dayjs";
 import axios from "@/utils/axios";
 import ResultData from "./components/resultData.vue";
+import { MessagePlugin } from "tdesign-vue-next";
+import { copyText } from "@/utils/clipboard";
 
 interface Logs {
   id: number;
+  taskICode: string;
+  statusUrl?: string;
   modelName: string;
   price: number;
   timeConsuming: number;
@@ -85,6 +95,11 @@ interface Logs {
   creationTime: number;
   errorReason: string;
   state: string;
+}
+
+async function copyTaskUrl(url: string) {
+  if (await copyText(url)) MessagePlugin.success("查询地址已复制");
+  else MessagePlugin.error("复制失败，请重试");
 }
 
 onMounted(() => {

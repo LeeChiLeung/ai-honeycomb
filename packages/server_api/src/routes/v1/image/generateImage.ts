@@ -1,3 +1,4 @@
+import { sendTaskCreated } from "@/utils/taskSubmission";
 import { transform } from "sucrase";
 import { t_supplier } from "types/database";
 
@@ -116,7 +117,7 @@ export const createGenerateImageHandler = (u: U) => async (req: any, res: any) =
           const compressed = await u.zilb.zipData(mqPayload);
           // 统一队列：generateTask（u.mq.video 兼容别名会自动携带 callbackType=videoCallBack）
           await u.mq.image(taskICode, compressed);
-          return res.status(200).send(success(taskICode));
+          return sendTaskCreated(res, taskICode);
         } catch (err: any) {
           const errMsg = u.error(err)?.message;
 
@@ -148,7 +149,7 @@ export const createGenerateImageHandler = (u: U) => async (req: any, res: any) =
       await u.mq.syncImage(taskICode, syncCompressed);
       u.logger.app.info(["generateImage", "enqueue"], `任务已投递队列 taskICode=${taskICode}`);
 
-      return res.status(200).send(success(taskICode));
+      return sendTaskCreated(res, taskICode);
     },
   });
   if (!fuseRes.ok) return res.status(400).send(error(fuseRes.error ?? "提交上游失败"));

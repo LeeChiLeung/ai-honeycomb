@@ -3,6 +3,8 @@ import getOrderNumber from "@/utils/getOrderNumber";
 import crypto from "crypto";
 import axios from "axios";
 import { round } from "mathjs";
+import { getSystemConfig } from "../../../../shared/systemConfig";
+import { getPaymentNotifyUrl } from "../../../../shared/serviceAddresses";
 
 const payMethodMap = {
   wx: "WX_NATIVE",
@@ -64,6 +66,7 @@ export default async (orderInfo: {
   const channelExtra = JSON.stringify({ payDataType: "codeImgUrl" });
   const reqTime = Date.now();
   const extParam = JSON.stringify({ userId: userId });
+  const systemConfig = await getSystemConfig(knex);
   const payOption: Record<string, any> = {
     mchNo,
     appId,
@@ -72,7 +75,7 @@ export default async (orderInfo: {
     currency: "cny",
     subject: goodsTitle,
     body: goodsDesc,
-    notifyUrl: process.env.PAY_NOTIFY_URL as string,
+    notifyUrl: getPaymentNotifyUrl(systemConfig.serverUrl, process.env.PAY_NOTIFY_URL || ""),
     expiredTime: 600,
     divisionMode: divisionMode ?? 0,
     reqTime: reqTime,

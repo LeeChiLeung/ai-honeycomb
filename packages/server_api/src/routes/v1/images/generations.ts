@@ -1,4 +1,5 @@
 import { createGenerateImageHandler } from "@/routes/v1/image/generateImage";
+import { captureTaskSubmission } from "@/utils/taskSubmission";
 import express from "express";
 import u from "@/utils";
 
@@ -46,37 +47,13 @@ export default router.post(
       },
     };
 
-    // 用假 res 捕获异步 handler 写入的 taskICode
-    let taskICode: string | null = null;
-    let submitError: string | null = null;
-
-    const fakeRes: any = {
-      success: (data: any) => {
-        taskICode = String(data);
-      },
-      error: (msg: any) => {
-        submitError = String(msg ?? "任务提交失败");
-      },
-      errorBody: (msg?: any) => {
-        submitError = String(msg ?? "请求失败");
-      },
-      json: (data: any) => {
-        submitError = JSON.stringify(data);
-      },
-      status: () => fakeRes,
-      send: (data: any) => {
-        submitError = JSON.stringify(data);
-      },
-    };
-
+    let submission: Awaited<ReturnType<typeof captureTaskSubmission>>;
     try {
-      await createGenerateImageHandler(u)(req, fakeRes);
+      submission = await captureTaskSubmission(createGenerateImageHandler(u), req);
     } catch (err: any) {
       return res.status(400).send(error(err?.message ?? "任务提交失败"));
     }
-
-    if (submitError) return res.status(400).send(error(submitError));
-    if (!taskICode) return res.status(400).send(error("任务提交失败"));
+    const taskICode = submission.taskId;
 
     // 轮询等待完成
     const apiKeyData = req.userKey;
@@ -106,6 +83,6 @@ export default router.post(
       }
     }
 
-    return res.status(400).send(error("图片生成超时"));
+    return res.status(400).send({ ...error("图片生成超时"), task_id: taskICode, ...(submission.statusUrl ? { status_url: submission.statusUrl } : {}) });
   },
 );

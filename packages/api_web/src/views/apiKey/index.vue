@@ -20,6 +20,11 @@
             </t-button>
           </div>
         </div>
+        <div class="api-address">
+          <span class="api-address-label">API Base URL</span>
+          <t-input :value="systemConfig.apiBaseUrl" readonly aria-label="API Base URL" class="api-address-input" />
+          <t-button variant="outline" @click="copyValue(systemConfig.apiBaseUrl)">复制地址</t-button>
+        </div>
         <div class="sheet">
           <t-table ref="tableRef" row-key="id" :columns="columns" :data="tableData" :select-on-row-click="true"
             :keyboardRowHover="false" hover stripe :pagination="pagination" lazy-load table-layout="fixed"
@@ -29,7 +34,7 @@
                 {{ String(row.key).length > 10 ? String(row.key).slice(0, 6) + "..." + String(row.key).slice(-5) :
                   row.key }}
               </span>
-              <i-copy theme="outline" style="cursor: pointer; margin-left: 5px" @click="copyApiKey(String(row.key))" />
+              <i-copy theme="outline" style="cursor: pointer; margin-left: 5px" @click="copyValue(String(row.key))" />
             </template>
             <template #remainingPoints="{ row }">
               <span v-if="row.quotaType == 1">{{ formatBalance(row.balance) }}</span>
@@ -89,6 +94,10 @@ import edit from "@/assets/user/pencil.svg";
 import del from "@/assets/user/trash.svg";
 import editData from "@/views/user/components/editData.vue";
 import { MessagePlugin } from "tdesign-vue-next";
+import useSystemConfigStore from "@/stores/systemConfig";
+import { copyText } from "@/utils/clipboard";
+
+const systemConfig = useSystemConfigStore();
 
 const columns = ref<Record<string, unknown>[]>([
   {
@@ -227,21 +236,9 @@ function delFn(value: Data, index: number) {
     });
 }
 
-function copyApiKey(key: string) {
-  const textarea = document.createElement("textarea");
-  textarea.value = key;
-  textarea.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none;";
-  document.body.appendChild(textarea);
-  textarea.focus();
-  textarea.select();
-  try {
-    const success = document.execCommand("copy");
-    success ? MessagePlugin.success("复制成功") : MessagePlugin.error("复制失败，请手动复制");
-  } catch (err) {
-    MessagePlugin.error("复制失败，请手动复制");
-  } finally {
-    document.body.removeChild(textarea);
-  }
+async function copyValue(value: string) {
+  if (await copyText(value)) MessagePlugin.success("复制成功");
+  else MessagePlugin.error("复制失败，请手动复制");
 }
 
 function formatBalance(value: any) {
@@ -269,6 +266,16 @@ onMounted(() => {
     .text {
       font-size: 18px;
       font-weight: 500;
+    }
+
+    .api-address {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 16px 0;
+      .api-address-label { font-size: 14px; color: var(--td-text-color-secondary); }
+      .api-address-input { flex: 1; min-width: 160px; max-width: 680px; }
     }
 
     :deep(.row-disabled) {

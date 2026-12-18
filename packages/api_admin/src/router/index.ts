@@ -87,6 +87,11 @@ const router = createRouter({
           meta: { name: "帮助中心", icon: "i-help" },
         },
         {
+          path: "/systemConfig",
+          component: () => import("@/views/systemConfig/index.vue"),
+          meta: { name: "系统配置", icon: "i-setting" },
+        },
+        {
           path: "/adminUser",
           component: () => import("@/views/adminUser/index.vue"),
           meta: { name: "账号管理", icon: "i-setting" },

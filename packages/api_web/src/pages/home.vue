@@ -2,9 +2,12 @@
   <div class="home">
     <header role="banner">
       <nav class="tabber f ac jb" aria-label="主导航">
-        <div class="logoBox" aria-label="Toonflow logo">logo</div>
+        <div class="logoBox ac" :aria-label="systemConfig.systemName + ' Logo'">
+          <img :src="systemConfig.logoUrl" :alt="systemConfig.systemName + ' Logo'" @error="systemConfig.fallbackBrandImage" />
+          <span>{{ systemConfig.systemName }}</span>
+        </div>
         <div class="modelTab ac jb" role="menubar">
-          <span v-for="(item, index) in spanList" :key="index" role="menuitem">{{ item.name }}</span>
+          <span v-for="(item, index) in spanList" :key="index" role="menuitem" :tabindex="item.name === '接入文档' ? 0 : undefined" @click="item.name === '接入文档' && openDocs()" @keydown.enter="item.name === '接入文档' && openDocs()">{{ item.name }}</span>
         </div>
         <div class="btnBox ac">
           <t-button theme="default" variant="outline" shape="round" @click="gotoLogin" aria-label="登录账号">登录</t-button>
@@ -19,8 +22,8 @@
         <p>直连主流大模型官方 API</p>
         <p>质量优先、稳定优先，让你的业务零风险接入 AI 能力，享受官方批量折扣价格</p>
         <div class="btnBox ac jc">
-          <t-button theme="primary" shape="round" size="large" class="btn" aria-label="免费试用 Toonflow API">免费试用</t-button>
-          <t-button theme="default" variant="outline" shape="round" size="large" class="btn" aria-label="查看接入文档">查看文档</t-button>
+          <t-button theme="primary" shape="round" size="large" class="btn" :aria-label="'免费试用 ' + systemConfig.systemName">免费试用</t-button>
+          <t-button theme="default" variant="outline" shape="round" size="large" class="btn" aria-label="查看接入文档" @click="openDocs">查看文档</t-button>
         </div>
       </section>
       <section class="dataBox" aria-label="平台数据">
@@ -120,7 +123,7 @@
         <pre aria-label="Python OpenAI SDK 接入示例">
 <span style="color:#999">// Python · OpenAI SDK</span>
 from openai import OpenAI
-client = OpenAI(api_key="sk-你的-original-key", base_url="https://api.toonflow.ai/v1/")
+client = OpenAI(api_key="sk-你的-original-key", base_url="{{ systemConfig.apiBaseUrl }}")
 response = client.chat.completions.create(
     model="gpt-4o",
     messages=[{"role": "user", "content": "Hello!"}]
@@ -160,7 +163,7 @@ print(response.choices[0].message.content)
     </section>
     <div class="whoUseBox pagePadding">
       <div class="headTitle">谁在用这个平台</div>
-      <div class="headDesc">从个人开发者到大型企业，都在用 Toonflow API 降低成本、提升稳定性</div>
+      <div class="headDesc">从个人开发者到大型企业，都在用 {{ systemConfig.systemName }} 降低成本、提升稳定性</div>
       <div class="useBody">
         <div class="itemUse fc jb" v-for="(item, index) in itemUseList" :key="index">
           <div class="icon">{{ item.icon }}</div>
@@ -195,15 +198,15 @@ print(response.choices[0].message.content)
         <h2 class="headTitle">注册开始免费使用</h2>
         <p class="headDesc">注册即送试用额度，无需绑卡，5分钟内完成接入，体验官方渠道的稳定与实惠</p>
         <div class="btnBox">
-          <t-button theme="default" variant="outline" shape="round" size="large" class="btn" aria-label="免费注册 Toonflow 账号">免费注册</t-button>
-          <t-button theme="primary" shape="round" size="large" class="btn" aria-label="查看 API 接入文档">接入文档</t-button>
+          <t-button theme="default" variant="outline" shape="round" size="large" class="btn" :aria-label="'免费注册 ' + systemConfig.systemName + ' 账号'">免费注册</t-button>
+          <t-button theme="primary" shape="round" size="large" class="btn" aria-label="查看 API 接入文档" @click="openDocs">接入文档</t-button>
         </div>
       </div>
       <div class="footerLogo ac jb">
         <div class="logoInfo fc">
           <div class="ac">
-            <div class="footLogoImage"></div>
-            <span class="logoText">Toonflow</span>
+            <img class="footLogoImage" :src="systemConfig.logoUrl" :alt="systemConfig.systemName + ' Logo'" @error="systemConfig.fallbackBrandImage" />
+            <span class="logoText">{{ systemConfig.systemName }}</span>
           </div>
           <div class="desc">
             Experience a new level of productivity and artistic expression with the IQUNIX SUPER series, a finely crafted keyboard designed to elevate
@@ -221,14 +224,14 @@ print(response.choices[0].message.content)
       </div>
       <div class="footerMain ac jc">
         <a href="" rel="noopener" aria-label="ICP备案号">备案号</a>
-        <span>© {{ new Date().getFullYear() }} api.toonflow.com</span>
+        <span>© {{ new Date().getFullYear() }} {{ systemConfig.systemName }}</span>
       </div>
     </footer>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import circuitBoard from "@/assets/home/circuitBoard.svg";
 import fileCheck from "@/assets/home/fileCheck.svg";
 import network from "@/assets/home/network.svg";
@@ -236,10 +239,11 @@ import routeSvg from "@/assets/home/route.svg";
 import shieldAlert from "@/assets/home/shieldAlert.svg";
 import ticket from "@/assets/home/ticket.svg";
 import chevronRight from "@/assets/home/chevronRight.svg";
-import logo from "@/assets/logo.svg";
+import useSystemConfigStore from "@/stores/systemConfig";
 import type { EnhancedTableProps, ButtonProps, AllTableInstanceFunctions } from "tdesign-vue-next";
 
 const router = useRouter();
+const systemConfig = useSystemConfigStore();
 
 const columns: EnhancedTableProps["columns"] = [
   {
@@ -479,7 +483,7 @@ const dataInfoList = [
     content: "覆盖 AI 应用、科研、MCN",
   },
 ];
-const itemUseList = [
+const itemUseList = computed(() => [
   {
     icon: "A",
     title: "AI应用开发者",
@@ -495,7 +499,7 @@ const itemUseList = [
   {
     icon: "C",
     title: "AI 内容创作平台",
-    desc: "Toonflow 生态用户首选，AI 短剧生产工作流无缝接入，批量调用高并发无压力，配合内容生产线大幅降低制作成本",
+    desc: `${systemConfig.systemName} 生态用户首选，AI 短剧生产工作流无缝接入，批量调用高并发无压力，配合内容生产线大幅降低制作成本`,
     tag: "高并发 · 批量调用 · 成本可控",
   },
   {
@@ -504,7 +508,7 @@ const itemUseList = [
     desc: "按需取用，无最低消费门槛，支持多种模型灵活切换对比。研究人员可以专注实验设计，不被 API 管理问题分心",
     tag: "按量付费 · 灵活切换 · 无门槛",
   },
-];
+]);
 const quesList = ref([
   {
     ques: "和直接购买官方 API 有什么区别？",
@@ -552,6 +556,9 @@ const footerInfoList = [
 function gotoLogin() {
   router.push("/login");
 }
+function openDocs() {
+  window.open(systemConfig.docsUrl, "_blank", "noopener,noreferrer");
+}
 </script>
 
 <style lang="scss" scoped>
@@ -567,6 +574,13 @@ function gotoLogin() {
     height: 60px;
     padding: 0 10px;
     .logoBox {
+      gap: 8px;
+      font-weight: 600;
+      img {
+        width: 40px;
+        height: 40px;
+        object-fit: contain;
+      }
     }
     .modelTab {
       width: 25%;
@@ -929,12 +943,7 @@ function gotoLogin() {
         .footLogoImage {
           width: 2rem;
           height: 2rem;
-          background-color: #ffffff;
-          mask: url("@/assets/logo.svg") no-repeat center;
-          mask-size: contain;
-          -webkit-mask: url("@/assets/logo.svg") no-repeat center;
-          -webkit-mask-size: contain;
-          filter: drop-shadow(0 0 10px rgba(124, 58, 237, 0.8));
+          object-fit: contain;
         }
         span {
           margin-left: 12px;

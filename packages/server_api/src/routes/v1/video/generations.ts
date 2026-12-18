@@ -1,5 +1,6 @@
 import { createGenerateVideoHandler } from "@/routes/v1/video/generateVideo";
 import { transformVideoCompatBody } from "@/utils/videoCompatTransform";
+import { captureTaskSubmission } from "@/utils/taskSubmission";
 
 import express from "express";
 import u from "@/utils";
@@ -28,38 +29,11 @@ export default router.post(
       return res.status(400).send(error(u.error(e)?.message ?? "参数错误"));
     }
 
-    let taskICode: string | null = null;
-    let submitError: string | null = null;
-
-    const fakeRes: any = {
-      success: (data: any) => {
-        taskICode = String(data);
-      },
-      error: (msg: any) => {
-        submitError = String(msg ?? "任务提交失败");
-      },
-      errorBody: (msg?: any) => {
-        submitError = String(msg ?? "请求失败");
-      },
-      json: (data: any) => {
-        submitError = JSON.stringify(data);
-      },
-      status: () => fakeRes,
-      send: (data: any) => {
-        submitError = JSON.stringify(data);
-      },
-    };
-
     try {
-      await createGenerateVideoHandler(u)(req, fakeRes);
+      const task = await captureTaskSubmission(createGenerateVideoHandler(u), req);
+      return res.json({ id: task.taskId, ...(task.statusUrl ? { status_url: task.statusUrl } : {}) });
     } catch (err: any) {
       return res.status(400).send(error(err?.message ?? "任务提交失败"));
     }
-
-    if (submitError) return res.status(400).send(error(submitError));
-    if (!taskICode) return res.status(400).send(error("任务提交失败"));
-
-    // adapter 读 data.id 拿 taskId
-    return res.json({ id: taskICode });
   },
 );

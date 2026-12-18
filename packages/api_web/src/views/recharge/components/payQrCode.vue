@@ -3,7 +3,7 @@
     <t-dialog :visible.sync="visible" @close="visible = false" width="500px" :footer="false" :closeOnOverlayClick="false">
       <div class="priceTitle">
         <div class="text c">
-          <span>Toonflow套餐(使用{{ payType === 'alipay' ? '支付宝' : '微信' }}扫码支付)</span>
+          <span>{{ systemConfig.systemName }}套餐(使用{{ payType === 'alipay' ? '支付宝' : '微信' }}扫码支付)</span>
         </div>
       </div>
       <div class="payQrCodeContent ac c">
@@ -19,6 +19,8 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import axios from "@/utils/axios";
+import useSystemConfigStore from "@/stores/systemConfig";
+const systemConfig = useSystemConfigStore();
 const visible = defineModel<boolean>();
 const props = defineProps({
   price: {

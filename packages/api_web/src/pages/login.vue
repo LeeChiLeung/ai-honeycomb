@@ -2,10 +2,11 @@
   <div class="loginContainer">
     <div class="loginLeft">
       <div class="loginHeader">
+        <img class="loginLogo" :src="systemConfig.logoUrl" :alt="systemConfig.systemName + ' Logo'" @error="systemConfig.fallbackBrandImage" />
         <h1 class="loginTitle">
           {{ activeTab === "login" ? "登录到" : "注册" }}
           <br />
-          Toonflow
+          {{ systemConfig.systemName }}
           <br />
           官方中转平台
         </h1>
@@ -111,7 +112,7 @@
           <t-button theme="primary" type="submit" block size="large">注册</t-button>
         </t-form-item>
       </t-form>
-      <p class="loginCopyright">Copyright @ 2025-2026 toonflow-app. All Rights Reserved</p>
+      <p class="loginCopyright">© {{ new Date().getFullYear() }} {{ systemConfig.systemName }}. All Rights Reserved</p>
     </div>
     <div class="loginRight"></div>
 
@@ -162,7 +163,9 @@ import { useSms } from "@/utils/useSms";
 import type { FormRules, SubmitContext, FormInstanceFunctions } from "tdesign-vue-next";
 import { MessagePlugin } from "tdesign-vue-next";
 import userstore from "@/stores/user";
+import useSystemConfigStore from "@/stores/systemConfig";
 const { token, userInfo } = storeToRefs(userstore());
+const systemConfig = useSystemConfigStore();
 const activeTab = ref<"login" | "register">("login");
 const formData = reactive({
   account: localStorage.getItem("savedAccount") ?? "",
@@ -406,10 +409,19 @@ function onForgotSubmit({ validateResult }: SubmitContext) {
     .loginHeader {
       margin-bottom: 40px;
 
+      .loginLogo {
+        display: block;
+        width: 52px;
+        height: 52px;
+        object-fit: contain;
+        margin-bottom: 16px;
+      }
+
       .loginTitle {
         font-size: 36px;
         font-weight: 700;
         line-height: 1.4;
+        overflow-wrap: anywhere;
         margin: 0 0 8px;
         color: var(--td-text-color-primary);
       }

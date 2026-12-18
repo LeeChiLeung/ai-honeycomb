@@ -1,3 +1,4 @@
+import { sendTaskCreated } from "@/utils/taskSubmission";
 import { transform } from "sucrase";
 import { t_supplier } from "types/database";
 export const createGenerateVideoHandler = (u: U) => async (req: any, res: any) => {
@@ -135,7 +136,7 @@ export const createGenerateVideoHandler = (u: U) => async (req: any, res: any) =
       const compressed = await u.zilb.zipData(mqPayload);
       await u.mq.video(taskICode, compressed);
 
-      return res.status(200).send(success(taskICode));
+      return sendTaskCreated(res, taskICode);
     },
   });
   if (!result.ok) return res.status(400).send(error(result.error ?? "请求失败"));

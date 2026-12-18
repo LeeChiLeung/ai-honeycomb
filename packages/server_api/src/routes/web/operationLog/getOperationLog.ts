@@ -5,6 +5,8 @@ import { v4 as uuidv4 } from "uuid";
 import { z } from "zod";
 import { success, error } from "@/lib/responseFormat";
 import { validateFields } from "@/middleware/middleware";
+import { getTaskPublicConfig } from "@/utils/taskSubmission";
+import { getTaskStatusUrl } from "../../../../../../shared/serviceAddresses";
 const router = express.Router();
 
 export default router.get(
@@ -64,6 +66,7 @@ export default router.get(
       .count("* as total")
       .first<{ total: number }>();
     if (data && data.length > 0) {
+      const publicConfig = await getTaskPublicConfig();
       const resultData = data.map((item: any) => {
         // 解析 errorReason，如果是 JSON 字符串则转为对象，否则保持原样
         let parsedErrorReason = item.errorReason;
@@ -79,6 +82,7 @@ export default router.get(
         return {
           id: item.id,
           taskICode: item.taskICode,
+          statusUrl: item.taskICode && ["image", "video"].includes(item.type) ? getTaskStatusUrl(publicConfig, item.taskICode) : "",
           modelName: item.modelName,
           price: item.price,
           timeConsuming: item.timeConsuming,

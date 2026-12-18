@@ -2,10 +2,11 @@
   <div class="loginContainer">
     <div class="loginLeft">
       <div class="loginHeader">
+        <img class="loginLogo" :src="systemConfig.logoUrl" :alt="systemConfig.systemName + ' Logo'" @error="systemConfig.fallbackBrandImage" />
         <h1 class="loginTitle">
           登录到
           <br />
-          Toonflow API Admin
+          {{ systemConfig.systemName }} 管理后台
         </h1>
       </div>
       <t-form ref="loginForm" :data="formData" :rules="formRules" @submit="onSubmit" class="loginForm" labelWidth="0">
@@ -36,7 +37,7 @@
           <t-button theme="primary" type="submit" block size="large">登录</t-button>
         </t-form-item>
       </t-form>
-      <p class="loginCopyright">Copyright @ 2025-2026 Toonflow. All Rights Reserved</p>
+      <p class="loginCopyright">© {{ new Date().getFullYear() }} {{ systemConfig.systemName }}. All Rights Reserved</p>
     </div>
     <div class="loginRight"></div>
   </div>
@@ -49,9 +50,11 @@ import { MessagePlugin } from "tdesign-vue-next";
 import { useRouter, useRoute } from "vue-router";
 import axios from "@/utils/axios";
 import useUserStore from "@/stores/user";
+import useSystemConfigStore from "@/stores/systemConfig";
 
 const router = useRouter();
 const userStore = useUserStore();
+const systemConfig = useSystemConfigStore();
 const svg = ref("");
 const captchaKey = ref("");
 
@@ -130,10 +133,19 @@ async function onSubmit({ validateResult }: SubmitContext) {
     .loginHeader {
       margin-bottom: 40px;
 
+      .loginLogo {
+        display: block;
+        width: 52px;
+        height: 52px;
+        object-fit: contain;
+        margin-bottom: 16px;
+      }
+
       .loginTitle {
         font-size: 36px;
         font-weight: 700;
         line-height: 1.4;
+        overflow-wrap: anywhere;
         margin: 0 0 8px;
         color: var(--td-text-color-primary);
       }

@@ -13,7 +13,8 @@ export function beforeLoader(app: Express) {
 
   //token验证
   app.use((req, res, next) => {
-    if (req.path.includes("/v1/")) {
+    const requestPath = req.path.toLowerCase();
+    if (requestPath.includes("/v1/")) {
       return checkApiKey(req, res, async () => {
         const userId = req.userKey?.userId;
         if (!userId) return res.status(401).send(tokenError());
@@ -24,7 +25,7 @@ export function beforeLoader(app: Express) {
         return next();
       });
     }
-    if (req.path.includes("/web/")) {
+    if (requestPath.includes("/web/")) {
       return userToken(process.env.USER_TOKEN_SECRET as string)(req, res, async () => {
         const userId = req.user?.id;
         if (!userId) return next();

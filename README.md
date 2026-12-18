@@ -483,6 +483,33 @@ Content-Type: application/json
 
 ### API 端点一览
 
+#### 全局系统配置
+
+管理 API 与主 API 读取同一张 `t_systemConfig` 表。两套 API 启动时自动创建并初始化这张表；已有配置会保留。数据库账号需要该表的 `CREATE`、`SELECT`、`INSERT` 和 `UPDATE` 权限。
+
+| 服务 | 方法与路径 | 权限 |
+| --- | --- | --- |
+| 管理 API、主 API | `GET /other/getSystemConfig` | 公开 |
+| 管理 API | `GET /systemConfig/getSystemConfig` | 管理员 JWT |
+| 管理 API | `POST /systemConfig/saveSystemConfig` | 管理员 JWT |
+
+Nginx 前端代理请求时，以上路径增加 `/api` 前缀。保存接口接受 JSON 对象，按提供的字段更新，返回完整配置。
+
+| 字段 | 说明 |
+| --- | --- |
+| `systemName`、`browserTitle` | 系统名称和浏览器标题，默认 `云享API` 和 `☁ 云享API` |
+| `logoUrl`、`faviconUrl` | 图片 HTTP(S) URL 或 Base64 data URL；空字符串表示使用默认图标 |
+| `serverUrl`、`taskPublicUrl`、`docsUrl` | 服务器、异步任务及文档的公开 HTTP(S) 地址，可留空 |
+| `footer`、`about`、`homeContent`、`userAgreement`、`privacyPolicy` | 可配置站点内容，可留空 |
+
+图片 data URL 支持 PNG、JPEG、WebP、GIF、ICO，单个图片编码前最大 1 MiB；外部图片 URL 仅校验地址格式，服务器不会下载远程文件。所有配置字段均可公开读取，请勿存储密钥或私密信息。
+
+在管理后台「系统配置」中保存品牌信息后，当前管理端即时更新名称、Logo、浏览器标题和图标，用户端重新打开或刷新页面时读取最新配置。未指定图片时使用内置云朵图标；读取配置失败时使用默认品牌。
+
+服务地址使用公开基础 URL（可包含代理路径前缀，如 `https://gateway.example.com/api`）。服务器地址用于用户端的 API Base URL（追加 `/v1`）及支付回调（追加 `/other/payNotify`）；未设置时，支付回调沿用 `PAY_NOTIFY_URL`，API Base URL 使用当前用户端 API 地址。文档链接用于用户端的在线文档入口。
+
+异步任务提交成功时，在配置了异步任务地址或服务器地址的情况下，响应提供 `status_url`。该链接以异步任务地址为优先基础 URL，留空时使用服务器地址，追加 `/v1/tasks/{任务ID}`。通过该地址携带原用户的 `Authorization: Bearer API_KEY` 查询图片及视频任务状态。查询接口支持余额耗尽后的已提交任务查询；媒体结果字段保留上游返回的原始地址。
+
 #### V1 模型服务 API（API Key 鉴权）
 
 | 方法   | 路径                              | 说明             |
@@ -491,6 +518,7 @@ Content-Type: application/json
 | `POST` | `/v1/video/generateVideo`         | 提交视频生成任务 |
 | `POST` | `/v1/video/getVideoStatus`        | 获取视频任务状态 |
 | `POST` | `/v1/image/generateImage`         | 提交图像生成任务 |
+| `GET`  | `/v1/tasks/:taskId`               | 查询图像或视频生成任务 |
 | `POST` | `/v1/image/getImageStatus`        | 获取图像任务状态 |
 
 ---
