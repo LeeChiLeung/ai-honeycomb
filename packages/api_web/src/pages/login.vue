@@ -7,8 +7,6 @@
           {{ activeTab === "login" ? "登录到" : "注册" }}
           <br />
           {{ systemConfig.systemName }}
-          <br />
-          官方中转平台
         </h1>
       </div>
       <div class="tabBar">

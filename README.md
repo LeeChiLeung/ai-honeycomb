@@ -339,13 +339,16 @@ docker compose up -d --build
 docker compose ps
 ```
 
-使用 Podman 时，执行：
+使用 Podman 时，若当前 Shell 存在同名环境变量（如 `MYSQL_*`），建议先加载项目 `.env` 再执行 Compose：
 
 ```bash
 ./docker/setup-env.sh
+set -a && . ./.env && set +a
 PODMAN_COMPOSE_PROVIDER=podman-compose podman compose up -d --build
 PODMAN_COMPOSE_PROVIDER=podman-compose podman compose ps
 ```
+
+升级容器时保留命名数据卷（避免使用 `down -v`），重建镜像后执行 `up -d --no-build` 即可保留已有数据库、Redis 与 RabbitMQ 数据。
 
 | 服务 | 本地地址 |
 | --- | --- |
@@ -413,6 +416,7 @@ mysql -u root -p toonflow_api < tf-router.sql
 | `t_vendor`         | 前端供应商版本   |
 | `t_assetCache`     | 资源缓存         |
 | `t_receipt`        | 发票申请         |
+| `t_systemConfig`   | 全局系统配置     |
 
 ### 4. 启动开发服务
 
@@ -507,6 +511,13 @@ Nginx 前端代理请求时，以上路径增加 `/api` 前缀。保存接口接
 在管理后台「系统配置」中保存品牌信息后，当前管理端即时更新名称、Logo、浏览器标题和图标，用户端重新打开或刷新页面时读取最新配置。未指定图片时使用内置云朵图标；读取配置失败时使用默认品牌。
 
 服务地址使用公开基础 URL（可包含代理路径前缀，如 `https://gateway.example.com/api`）。服务器地址用于用户端的 API Base URL（追加 `/v1`）及支付回调（追加 `/other/payNotify`）；未设置时，支付回调沿用 `PAY_NOTIFY_URL`，API Base URL 使用当前用户端 API 地址。文档链接用于用户端的在线文档入口。
+
+用户端公开页面与合规配置行为如下：
+
+- **自定义首页（`/`）**：配置 `homeContent` 时通过安全净化后的 Markdown 渲染；留空时展示默认平台介绍页，未登录用户可直接访问首页（控制台 `/console/*` 仍需登录鉴权）。
+- **页脚（`footer`）**：以纯文本形式展示在用户端首页、登录/注册页、关于/协议/隐私页、控制台底部以及管理后台布局中；留空时回退为 `© 年份 系统名称`。
+- **关于我们（`/about`）**：配置 `about` 支持经过安全白名单净化的 HTML，或合法的 HTTP(S) 外部页面 URL（使用带 `sandbox` 的 `iframe` 嵌入并提供「在新窗口打开」链接）；留空时展示默认空状态。
+- **用户协议（`/agreement`）与隐私政策（`/privacy`）**：支持 Markdown、安全净化 HTML 或外部 HTTP(S) URL；留空时隐藏对应阅读入口与协议勾选要求。当 `userAgreement` 非空时，用户端注册页面显示必选确认项，且 `POST /user/register` 会在消费短信验证码与写入用户前校验 `agreeUserAgreement === true`。
 
 异步任务提交成功时，在配置了异步任务地址或服务器地址的情况下，响应提供 `status_url`。该链接以异步任务地址为优先基础 URL，留空时使用服务器地址，追加 `/v1/tasks/{任务ID}`。通过该地址携带原用户的 `Authorization: Bearer API_KEY` 查询图片及视频任务状态。查询接口支持余额耗尽后的已提交任务查询；媒体结果字段保留上游返回的原始地址。
 
