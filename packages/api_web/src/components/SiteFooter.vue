@@ -5,6 +5,8 @@
       <router-link to="/">首页</router-link>
       <router-link to="/about">关于我们</router-link>
       <a :href="systemConfig.docsUrl" target="_blank" rel="noopener noreferrer">接入文档</a>
+      <router-link v-if="systemConfig.hasUserAgreement" to="/agreement">用户协议</router-link>
+      <router-link v-if="systemConfig.hasPrivacyPolicy" to="/privacy">隐私政策</router-link>
     </div>
   </footer>
   <footer v-else class="public-footer" role="contentinfo">
@@ -32,6 +34,11 @@
               <router-link to="/login">账号登录</router-link>
               <router-link :to="{ path: '/login', query: { tab: 'register' } }">注册账号</router-link>
             </template>
+          </div>
+          <div v-if="systemConfig.hasUserAgreement || systemConfig.hasPrivacyPolicy" class="footer-col">
+            <div class="col-title">协议与政策</div>
+            <router-link v-if="systemConfig.hasUserAgreement" to="/agreement">用户协议</router-link>
+            <router-link v-if="systemConfig.hasPrivacyPolicy" to="/privacy">隐私政策</router-link>
           </div>
         </div>
       </div>

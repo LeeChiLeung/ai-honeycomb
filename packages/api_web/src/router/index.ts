@@ -19,6 +19,16 @@ const routes: RouteRecordRaw[] = [
     component: () => import("@/pages/about.vue"),
   },
   {
+    path: "/agreement",
+    component: () => import("@/pages/legal.vue"),
+    meta: { legalType: "agreement" },
+  },
+  {
+    path: "/privacy",
+    component: () => import("@/pages/legal.vue"),
+    meta: { legalType: "privacy" },
+  },
+  {
     path: "/login",
     component: () => import("@/pages/login.vue"),
   },
@@ -70,7 +80,7 @@ const router = createRouter({
   history: createWebHistory(),
   routes,
 });
-const publicPaths = new Set(["/", "/login", "/about"]);
+const publicPaths = new Set(["/", "/login", "/about", "/agreement", "/privacy"]);
 
 router.beforeEach((to, from, next) => {
   const { token, userInfo } = user();

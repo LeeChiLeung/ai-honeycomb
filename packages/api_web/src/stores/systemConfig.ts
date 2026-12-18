@@ -15,6 +15,10 @@ export default defineStore("systemConfig", () => {
   const footerText = computed(() => formatFooterText(config.value.footer, systemName.value));
   const homeContent = computed(() => config.value.homeContent.trim());
   const aboutContent = computed(() => config.value.about.trim());
+  const userAgreement = computed(() => config.value.userAgreement.trim());
+  const privacyPolicy = computed(() => config.value.privacyPolicy.trim());
+  const hasUserAgreement = computed(() => Boolean(userAgreement.value));
+  const hasPrivacyPolicy = computed(() => Boolean(privacyPolicy.value));
   let version = 0;
 
   function applyConfig(value: unknown) {
@@ -44,6 +48,10 @@ export default defineStore("systemConfig", () => {
     footerText,
     homeContent,
     aboutContent,
+    userAgreement,
+    privacyPolicy,
+    hasUserAgreement,
+    hasPrivacyPolicy,
     applyConfig,
     loadConfig,
     fallbackBrandImage,

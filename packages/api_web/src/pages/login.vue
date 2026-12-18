@@ -108,6 +108,20 @@
             </t-popup>
           </div>
         </t-form-item>
+        <t-form-item v-if="systemConfig.hasUserAgreement" name="agreeUserAgreement" class="agreement-item">
+          <div class="agreement-row">
+            <t-checkbox v-model="registerData.agreeUserAgreement">我已阅读并同意</t-checkbox>
+            <button type="button" class="legal-link-btn" @click="openLegalModal('agreement')">《用户协议》</button>
+            <template v-if="systemConfig.hasPrivacyPolicy">
+              <span>和</span>
+              <button type="button" class="legal-link-btn" @click="openLegalModal('privacy')">《隐私政策》</button>
+            </template>
+          </div>
+        </t-form-item>
+        <div v-else-if="systemConfig.hasPrivacyPolicy" class="privacy-notice-row">
+          <span>注册前可查阅</span>
+          <button type="button" class="legal-link-btn" @click="openLegalModal('privacy')">《隐私政策》</button>
+        </div>
         <t-form-item>
           <t-button theme="primary" type="submit" block size="large">注册</t-button>
         </t-form-item>
@@ -117,6 +131,8 @@
           <router-link to="/">返回首页</router-link>
           <router-link to="/about">关于我们</router-link>
           <a :href="systemConfig.docsUrl" target="_blank" rel="noopener noreferrer">接入文档</a>
+          <button v-if="systemConfig.hasUserAgreement" type="button" class="footer-legal-btn" @click="openLegalModal('agreement')">用户协议</button>
+          <button v-if="systemConfig.hasPrivacyPolicy" type="button" class="footer-legal-btn" @click="openLegalModal('privacy')">隐私政策</button>
         </div>
         <p class="loginCopyright">{{ systemConfig.footerText }}</p>
       </div>
@@ -160,16 +176,50 @@
         </t-form-item>
       </t-form>
     </t-dialog>
+
+    <t-dialog
+      v-model:visible="legalDialogVisible"
+      :header="legalDialogTitle"
+      width="760px"
+      :footer="false"
+      destroy-on-close
+    >
+      <div class="legal-dialog-body">
+        <SafeContentPreview
+          :value="legalDialogContent"
+          format="markdown"
+          allow-external-url
+          :editor-id="`login-legal-${legalDialogType}`"
+          :iframe-title="legalDialogTitle"
+        />
+      </div>
+      <div class="legal-dialog-actions">
+        <router-link :to="legalDialogRoute" class="legal-standalone-link" @click="legalDialogVisible = false">
+          在独立页面打开
+        </router-link>
+        <div class="legal-dialog-buttons">
+          <t-button
+            v-if="legalDialogType === 'agreement' && activeTab === 'register'"
+            theme="primary"
+            @click="acceptAgreementFromModal"
+          >
+            同意并继续注册
+          </t-button>
+          <t-button variant="outline" @click="legalDialogVisible = false">关闭</t-button>
+        </div>
+      </div>
+    </t-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import axios from "@/utils/axios";
-import { ref, reactive, onMounted, nextTick, watch } from "vue";
+import { ref, reactive, onMounted, nextTick, watch, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useSms } from "@/utils/useSms";
 import type { FormRules, SubmitContext, FormInstanceFunctions } from "tdesign-vue-next";
 import { MessagePlugin } from "tdesign-vue-next";
+import SafeContentPreview from "@/components/SafeContentPreview.vue";
 import userstore from "@/stores/user";
 import useSystemConfigStore from "@/stores/systemConfig";
 const { token, userInfo } = storeToRefs(userstore());
@@ -271,6 +321,7 @@ const registerData = ref({
   password: "",
   confirmPassword: "",
   verificationCode: "",
+  agreeUserAgreement: false,
 });
 
 const registerRules: any = {
@@ -299,6 +350,17 @@ const registerRules: any = {
       trigger: "blur",
     },
   ],
+  agreeUserAgreement: [
+    {
+      validator: (val: boolean) => {
+        if (systemConfig.hasUserAgreement && val !== true) {
+          return { result: false, message: "请先阅读并同意用户协议", type: "error" as const };
+        }
+        return { result: true, type: "success" as const };
+      },
+      trigger: "change",
+    },
+  ],
 };
 const codeBoxRef = ref<HTMLElement | null>(null);
 const { getSmsFn, countdown } = useSms(codeBoxRef);
@@ -315,22 +377,52 @@ async function onPopupVisibleChange(visible: boolean) {
 }
 
 function onRegister({ validateResult }: SubmitContext) {
-  if (validateResult === true) {
-    axios
-      .post("/user/register", {
-        phone: registerData.value.phone,
-        userName: registerData.value.username,
-        password: registerData.value.password,
-        verificationCode: registerData.value.verificationCode,
-      })
-      .then(() => {
-        MessagePlugin.success("注册成功，请登录");
-        activeTab.value = "login";
-      })
-      .catch((err: any) => {
-        MessagePlugin.error(err?.message ?? "注册失败");
-      });
+  if (validateResult !== true) return;
+  if (systemConfig.hasUserAgreement && !registerData.value.agreeUserAgreement) {
+    MessagePlugin.warning("请先阅读并同意用户协议");
+    return;
   }
+  axios
+    .post("/user/register", {
+      phone: registerData.value.phone,
+      userName: registerData.value.username,
+      password: registerData.value.password,
+      verificationCode: registerData.value.verificationCode,
+      ...(systemConfig.hasUserAgreement
+        ? { agreeUserAgreement: registerData.value.agreeUserAgreement }
+        : {}),
+    })
+    .then(() => {
+      MessagePlugin.success("注册成功，请登录");
+      activeTab.value = "login";
+    })
+    .catch((err: any) => {
+      MessagePlugin.error(err?.message ?? "注册失败");
+    });
+}
+
+const legalDialogVisible = ref(false);
+const legalDialogType = ref<"agreement" | "privacy">("agreement");
+const legalDialogTitle = computed(() =>
+  legalDialogType.value === "privacy" ? "隐私政策" : "用户协议",
+);
+const legalDialogContent = computed(() =>
+  legalDialogType.value === "privacy"
+    ? systemConfig.config.privacyPolicy
+    : systemConfig.config.userAgreement,
+);
+const legalDialogRoute = computed(() =>
+  legalDialogType.value === "privacy" ? "/privacy" : "/agreement",
+);
+
+function openLegalModal(type: "agreement" | "privacy") {
+  legalDialogType.value = type;
+  legalDialogVisible.value = true;
+}
+
+function acceptAgreementFromModal() {
+  registerData.value.agreeUserAgreement = true;
+  legalDialogVisible.value = false;
 }
 // 忘记密码
 const forgotPasswordShow = ref(false);
@@ -444,10 +536,43 @@ function onForgotSubmit({ validateResult }: SubmitContext) {
 
     .loginForm {
       width: 100%;
-      min-height: 380px;
+      min-height: 360px;
 
       :deep(.t-form__item) {
-        margin-bottom: 24px;
+        margin-bottom: 20px;
+      }
+
+      .agreement-item {
+        margin-bottom: 14px;
+      }
+
+      .agreement-row,
+      .privacy-notice-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px;
+        font-size: 12px;
+        color: var(--td-text-color-secondary);
+        line-height: 1.5;
+      }
+
+      .privacy-notice-row {
+        margin-bottom: 14px;
+      }
+
+      .legal-link-btn {
+        border: none;
+        background: transparent;
+        padding: 0;
+        font-family: inherit;
+        font-size: 12px;
+        color: var(--td-brand-color);
+        cursor: pointer;
+
+        &:hover {
+          text-decoration: underline;
+        }
       }
 
       .captchaRow {
@@ -571,9 +696,16 @@ function onForgotSubmit({ validateResult }: SubmitContext) {
       flex-wrap: wrap;
       font-size: 12px;
 
-      a {
+      a,
+      .footer-legal-btn {
+        border: none;
+        background: transparent;
+        padding: 0;
+        font-family: inherit;
+        font-size: 12px;
         color: var(--td-text-color-secondary);
         text-decoration: none;
+        cursor: pointer;
 
         &:hover {
           color: var(--td-text-color-primary);
@@ -595,6 +727,39 @@ function onForgotSubmit({ validateResult }: SubmitContext) {
     flex: 1;
     background-image: url("@/assets/bg.png");
     background-size: cover;
+  }
+
+  .legal-dialog-body {
+    max-height: 60vh;
+    overflow: auto;
+    padding: 4px 2px;
+  }
+
+  .legal-dialog-actions {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--td-component-stroke);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .legal-standalone-link {
+    font-size: 13px;
+    color: var(--td-brand-color);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .legal-dialog-buttons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
 }
 </style>

@@ -1,10 +1,10 @@
 import express from "express";
 import u from "@/utils";
 
-import { v4 as uuidv4 } from "uuid";
 import { z } from "zod";
 import { success, error } from "@/lib/responseFormat";
 import { validateFields } from "@/middleware/middleware";
+import { getSystemConfig } from "../../../../../shared/systemConfig";
 const router = express.Router();
 
 export default router.post(
@@ -15,11 +15,18 @@ export default router.post(
       phone: z.string(),
       password: z.string(),
       verificationCode: z.string(),
+      agreeUserAgreement: z.boolean().optional(),
     },
     "body",
   ),
   async (req, res) => {
-    const { userName, phone, password, verificationCode } = req.body;
+    const { userName, phone, password, verificationCode, agreeUserAgreement } = req.body;
+
+    // 校验用户协议确认状态应在加锁和消费短信验证码之前完成
+    const systemConfig = await getSystemConfig(u.knex);
+    if (systemConfig.userAgreement.trim() && agreeUserAgreement !== true) {
+      return res.status(400).send(error("请先阅读并同意用户协议"));
+    }
 
     // 分布式锁，防止并发重复注册
     const lockKey = `toonflowApi:register:lock:${phone}`;
